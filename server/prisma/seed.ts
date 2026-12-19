@@ -1,0 +1,366 @@
+// Demo data. Organisation names are Payments & Co's clients; every person, figure, MID, supplier,
+// bank and compliance finding below is fictional. Dates are relative to today so dashboards stay realistic.
+import "../src/lib/env.js";
+import bcrypt from "bcryptjs";
+import { prisma } from "../src/lib/db.js";
+
+const DEMO_PASSWORD = process.env.DEMO_PASSWORD || "DemoPass2026!";
+const day = 86400000;
+const d = (offsetDays: number) => new Date(Date.now() + offsetDays * day);
+
+type Kind = "pos" | "ecom" | "moto";
+interface Channel { kind: Kind; name: string; saq: string; desc?: string }
+interface Site { name: string; short: string; city: string }
+interface Profile {
+  key: string; // email domain: <key>.demo
+  name: string;
+  industry: string;
+  country: string;
+  address: string;
+  phone?: string;
+  level: string;
+  volume: string;
+  description: string;
+  /** [PCI lead, IT security, Finance, Executive sponsor, Site operations, Digital, Analyst, Site manager] */
+  people: [string, string, string, string, string, string, string, string];
+  hq: string; // city
+  dc: string; // city
+  contact: string; // city of contact centre
+  siteType: string; // Store / Branch / Customer centre / Event venue
+  sites: [Site, Site];
+  channels: [Channel, Channel, Channel];
+  banks: [string, string];
+  bankContacts: [string, string];
+}
+
+const UK_BANKS: [string, string] = ["Albion Merchant Services", "Thameside Acquiring"];
+const NL_BANKS: [string, string] = ["Lowmoor Acquiring", "Polder Merchant Bank"];
+const ES_BANKS: [string, string] = ["Meseta Merchant Services", "Costa Azul Acquiring"];
+const DE_BANKS: [string, string] = ["Rheinbrück Acquiring", "Elbtal Merchant Services"];
+const NORDIC_BANKS: [string, string] = ["Nordlys Acquiring", "Fjordline Merchant Bank"];
+const US_BANKS: [string, string] = ["First Merchant Bank", "Lakeshore Acquiring"];
+
+const telecomChannels = (brand: string): [Channel, Channel, Channel] => [
+  { kind: "pos", name: `${brand} retail stores`, saq: "B-IP", desc: "Handset sales and top-ups at the till" },
+  { kind: "ecom", name: "Online shop", saq: "A", desc: "Hosted payment page; card data never touches our servers" },
+  { kind: "moto", name: "Bill payments by phone", saq: "C-VT", desc: "Agents take card payments for overdue bills" },
+];
+const deviceChannels = (brand: string): [Channel, Channel, Channel] => [
+  { kind: "pos", name: `${brand} flagship stores`, saq: "B-IP", desc: "Card-present sales in brand stores" },
+  { kind: "ecom", name: "Online store", saq: "A", desc: "Direct-to-consumer web store, hosted checkout" },
+  { kind: "moto", name: "Telesales and repairs line", saq: "C-VT", desc: "Card payments for out-of-warranty repairs" },
+];
+const bankChannels = (branchName: string): [Channel, Channel, Channel] => [
+  { kind: "pos", name: branchName, saq: "B-IP", desc: "Debit card repayments over the counter" },
+  { kind: "ecom", name: "Online card repayments", saq: "A", desc: "Customers repay loans and credit cards by debit card" },
+  { kind: "moto", name: "Collections call centre", saq: "C-VT", desc: "Agent-assisted repayments, pause-and-resume recording" },
+];
+
+const PROFILES: Profile[] = [
+  {
+    key: "barclays", name: "Barclays", industry: "Banking", country: "United Kingdom", address: "Canary Wharf, London", phone: "+44 20 7946 0100",
+    level: "Level 1", volume: "22 million card-not-present repayments a year", description: "Retail bank taking card repayments in branches, online and by phone",
+    people: ["Charlotte Hughes", "Oliver Bennett", "Emily Carter", "James Whitaker", "Henry Walsh", "Sophie Turner", "George Fletcher", "Lucy Harper"],
+    hq: "London", dc: "Northampton", contact: "Sheffield", siteType: "Branch",
+    sites: [{ name: "Branch 014 - Canary Wharf", short: "Branch 014", city: "London" }, { name: "Branch 027 - Leeds Briggate", short: "Branch 027", city: "Leeds" }],
+    channels: bankChannels("Branch counter payments"), banks: UK_BANKS, bankContacts: ["Helen Ward", "Ian Cole"],
+  },
+  {
+    key: "vodafone", name: "Vodafone", industry: "Telecommunications", country: "United Kingdom", address: "Newbury, Berkshire", phone: "+44 20 7946 0210",
+    level: "Level 1", volume: "9 million Visa / Mastercard transactions a year", description: "Mobile operator: high-street stores, online shop and bill payments by phone",
+    people: ["Thomas Reid", "Hannah Brooks", "William Grant", "Amelia Ward", "Edward Collins", "Grace Holloway", "Daniel Price", "Isabel Hart"],
+    hq: "Newbury", dc: "Slough", contact: "Stoke-on-Trent", siteType: "Store",
+    sites: [{ name: "Store 112 - Oxford Street", short: "Store 112", city: "London" }, { name: "Store 245 - Bristol Cabot Circus", short: "Store 245", city: "Bristol" }],
+    channels: telecomChannels("Vodafone"), banks: UK_BANKS, bankContacts: ["Helen Ward", "Ian Cole"],
+  },
+  {
+    key: "sonyericsson", name: "Sony Ericsson", industry: "Consumer electronics", country: "Sweden", address: "Lund",
+    level: "Level 2", volume: "1.1 million card transactions a year", description: "Handset maker selling direct through brand stores, online and a repairs line",
+    people: ["Erik Lindqvist", "Astrid Johansson", "Lars Nilsson", "Karin Berg", "Johan Eriksson", "Elin Larsson", "Anders Holm", "Ingrid Sjöberg"],
+    hq: "Lund", dc: "Stockholm", contact: "Malmö", siteType: "Store",
+    sites: [{ name: "Store 003 - Drottninggatan", short: "Store 003", city: "Stockholm" }, { name: "Store 008 - Nordstan", short: "Store 008", city: "Gothenburg" }],
+    channels: deviceChannels("Sony Ericsson"), banks: NORDIC_BANKS, bankContacts: ["Maja Lund", "Per Ekström"],
+  },
+  {
+    key: "nokia", name: "Nokia", industry: "Telecommunications equipment", country: "Finland", address: "Espoo",
+    level: "Level 2", volume: "1.8 million card transactions a year", description: "Brand stores, online store and a telesales and repairs line",
+    people: ["Mikko Virtanen", "Aino Korhonen", "Juha Nieminen", "Laura Mäkinen", "Antti Laine", "Emilia Heikkinen", "Ville Koskinen", "Sanna Järvinen"],
+    hq: "Espoo", dc: "Kajaani", contact: "Tampere", siteType: "Store",
+    sites: [{ name: "Store 001 - Helsinki Aleksanterinkatu", short: "Store 001", city: "Helsinki" }, { name: "Store 006 - Tampere Koskikeskus", short: "Store 006", city: "Tampere" }],
+    channels: deviceChannels("Nokia"), banks: NORDIC_BANKS, bankContacts: ["Maja Lund", "Per Ekström"],
+  },
+  {
+    key: "motorola", name: "Motorola", industry: "Consumer electronics", country: "USA", address: "Chicago, Illinois", phone: "+1 312 555 0140",
+    level: "Level 2", volume: "2.3 million Visa / Mastercard transactions a year", description: "Brand stores, online store and a repairs line across the US",
+    people: ["Michael Turner", "Jennifer Collins", "Ryan Mitchell", "Ashley Brooks", "Kevin Murphy", "Megan Sullivan", "Brian Foster", "Rachel Coleman"],
+    hq: "Chicago", dc: "Columbus", contact: "Dallas", siteType: "Store",
+    sites: [{ name: "Store 021 - Michigan Avenue", short: "Store 021", city: "Chicago" }, { name: "Store 044 - Union Square", short: "Store 044", city: "San Francisco" }],
+    channels: deviceChannels("Motorola"), banks: US_BANKS, bankContacts: ["Nina Ross", "Carl Jensen"],
+  },
+  {
+    key: "telefonica", name: "Telefónica", industry: "Telecommunications", country: "Spain", address: "Distrito Telefónica, Madrid",
+    level: "Level 1", volume: "11 million card transactions a year", description: "Mobile and broadband operator: stores, online shop and bill payments by phone",
+    people: ["Javier Morales", "Lucía Fernández", "Carlos Navarro", "Elena Ruiz", "Pablo Ortega", "Marta Gil", "Diego Romero", "Carmen Vidal"],
+    hq: "Madrid", dc: "Alcalá de Henares", contact: "Valencia", siteType: "Store",
+    sites: [{ name: "Tienda 017 - Gran Vía", short: "Tienda 017", city: "Madrid" }, { name: "Tienda 052 - Passeig de Gràcia", short: "Tienda 052", city: "Barcelona" }],
+    channels: telecomChannels("Movistar"), banks: ES_BANKS, bankContacts: ["Raúl Prieto", "Sofía Herrera"],
+  },
+  {
+    key: "cisco", name: "Cisco", industry: "Networking technology", country: "USA", address: "San Jose, California", phone: "+1 408 555 0170",
+    level: "Level 3", volume: "180,000 e-commerce transactions a year", description: "Online training and merchandise store, event payments and telesales",
+    people: ["Andrew Hayes", "Laura Simmons", "Matthew Reed", "Katherine Wells", "Jason Parker", "Nicole Bennett", "Tyler Morgan", "Heather Lawson"],
+    hq: "San Jose", dc: "Richardson", contact: "Research Triangle Park", siteType: "Event venue",
+    sites: [{ name: "Venue 01 - Las Vegas convention centre", short: "Venue 01", city: "Las Vegas" }, { name: "Venue 02 - Amsterdam RAI", short: "Venue 02", city: "Amsterdam" }],
+    channels: [
+      { kind: "pos", name: "Conference event payments", saq: "B-IP", desc: "Card-present sales at customer events" },
+      { kind: "ecom", name: "Online training store", saq: "A", desc: "Course and exam vouchers, hosted checkout" },
+      { kind: "moto", name: "Telesales", saq: "C-VT", desc: "Card payments for training bundles by phone" },
+    ],
+    banks: US_BANKS, bankContacts: ["Nina Ross", "Carl Jensen"],
+  },
+  {
+    key: "thameswater", name: "Thames Water", industry: "Utilities", country: "United Kingdom", address: "Reading, Berkshire", phone: "+44 20 7946 0330",
+    level: "Level 1", volume: "6.5 million bill payments a year", description: "Water utility taking bill payments online, by phone and at customer centres",
+    people: ["Rebecca Lawson", "Matthew Cooper", "Victoria Hammond", "Richard Ellis", "Laura Pearson", "Samuel Knight", "Jessica Moore", "Alexander Dunn"],
+    hq: "Reading", dc: "Swindon", contact: "Bradford", siteType: "Customer centre",
+    sites: [{ name: "Customer centre - Reading", short: "Reading centre", city: "Reading" }, { name: "Customer centre - Swindon", short: "Swindon centre", city: "Swindon" }],
+    channels: [
+      { kind: "pos", name: "Customer centre card payments", saq: "B-IP", desc: "Walk-in bill payments" },
+      { kind: "ecom", name: "Online bill payments", saq: "A", desc: "Pay-your-bill page, hosted checkout" },
+      { kind: "moto", name: "Billing contact centre", saq: "C-VT", desc: "Agent-assisted bill payments and payment plans" },
+    ],
+    banks: UK_BANKS, bankContacts: ["Helen Ward", "Ian Cole"],
+  },
+  {
+    key: "vanquis", name: "Vanquis Bank", industry: "Consumer credit", country: "United Kingdom", address: "Bradford, West Yorkshire", phone: "+44 20 7946 0440",
+    level: "Level 2", volume: "3.2 million card repayments a year", description: "Credit card provider taking debit card repayments online and by phone",
+    people: ["Natalie Brennan", "Christopher Shaw", "Eleanor Fisher", "Jonathan Pike", "Abigail Rowe", "Benjamin Marsh", "Olivia Barker", "Harriet Doyle"],
+    hq: "Bradford", dc: "Leeds", contact: "Bradford", siteType: "Branch",
+    sites: [{ name: "Customer hub - Bradford", short: "Bradford hub", city: "Bradford" }, { name: "Customer hub - Chatham", short: "Chatham hub", city: "Chatham" }],
+    channels: bankChannels("Customer hub payments"), banks: UK_BANKS, bankContacts: ["Helen Ward", "Ian Cole"],
+  },
+  {
+    key: "closebrothers", name: "Close Brothers", industry: "Merchant banking", country: "United Kingdom", address: "Moorgate, London", phone: "+44 20 7946 0550",
+    level: "Level 3", volume: "420,000 card repayments a year", description: "Merchant bank taking card repayments for motor and premium finance",
+    people: ["Alistair Montgomery", "Fiona Douglas", "Peter Hargreaves", "Caroline Ashby", "Rupert Lyle", "Imogen Sinclair", "Hugo Pennington", "Eloise Carrington"],
+    hq: "London", dc: "Basildon", contact: "Doncaster", siteType: "Branch",
+    sites: [{ name: "Office 02 - Moorgate", short: "Office 02", city: "London" }, { name: "Office 09 - Manchester", short: "Office 09", city: "Manchester" }],
+    channels: bankChannels("Office counter payments"), banks: UK_BANKS, bankContacts: ["Helen Ward", "Ian Cole"],
+  },
+  {
+    key: "versatel", name: "1&1 Versatel", industry: "Telecommunications", country: "Germany", address: "Düsseldorf",
+    level: "Level 2", volume: "2.6 million card transactions a year", description: "Broadband provider: shops, online orders and billing line",
+    people: ["Lukas Becker", "Anna Schmidt", "Felix Wagner", "Lena Hoffmann", "Jonas Richter", "Mia Schneider", "Tobias Krüger", "Clara Weber"],
+    hq: "Düsseldorf", dc: "Frankfurt", contact: "Dortmund", siteType: "Store",
+    sites: [{ name: "Shop 011 - Königsallee", short: "Shop 011", city: "Düsseldorf" }, { name: "Shop 034 - Hohe Straße", short: "Shop 034", city: "Cologne" }],
+    channels: telecomChannels("1&1"), banks: DE_BANKS, bankContacts: ["Stefan Vogel", "Julia Brandt"],
+  },
+  {
+    key: "abnamro", name: "ABN AMRO", industry: "Banking", country: "Netherlands", address: "Gustav Mahlerlaan, Amsterdam",
+    level: "Level 1", volume: "14 million card-not-present payments a year", description: "Bank taking card repayments in branches, online and by phone",
+    people: ["Daan de Vries", "Sanne Jansen", "Pieter Bakker", "Lotte Visser", "Bram Smit", "Femke Mulder", "Joost van Dijk", "Anouk Meijer"],
+    hq: "Amsterdam", dc: "Amersfoort", contact: "Rotterdam", siteType: "Branch",
+    sites: [{ name: "Kantoor 012 - Zuidas", short: "Kantoor 012", city: "Amsterdam" }, { name: "Kantoor 031 - Coolsingel", short: "Kantoor 031", city: "Rotterdam" }],
+    channels: bankChannels("Branch counter payments"), banks: NL_BANKS, bankContacts: ["Wouter Kok", "Iris de Graaf"],
+  },
+];
+
+const pick = <T,>(arr: T[], v: number) => arr[v % arr.length];
+
+async function seedOrg(p: Profile, v: number, hash: string, extraUsers: { email: string; name: string; role: "AUDITOR" }[] = []) {
+  const [lead, sec, fin, sponsor, ops, digital, analyst, siteMgr] = p.people;
+  const mail = (name: string) => `${name.split(" ")[0].toLowerCase().normalize("NFD").replace(/[^a-z]/g, "")}@${p.key}.demo`;
+
+  const org = await prisma.organization.create({
+    data: {
+      name: p.name, industry: p.industry, contactName: lead, contactEmail: `pci@${p.key}.demo`, phone: p.phone, address: `${p.address}, ${p.country}`,
+      users: {
+        create: [
+          { email: `merchant@${p.key}.demo`, name: lead, role: "MERCHANT_ADMIN", passwordHash: hash },
+          { email: `analyst@${p.key}.demo`, name: analyst, role: "MERCHANT_USER", passwordHash: hash },
+          ...extraUsers.map((u) => ({ ...u, passwordHash: hash })),
+        ],
+      },
+    },
+  });
+  const O = { orgId: org.id };
+
+  // Organisation
+  const front = await prisma.businessUnit.create({ data: { ...O, name: p.siteType === "Store" ? "Retail stores" : `${p.siteType} network`, owner: ops } });
+  const digi = await prisma.businessUnit.create({ data: { ...O, name: "Digital channels", owner: digital } });
+  const it = await prisma.businessUnit.create({ data: { ...O, name: "IT operations", owner: sec } });
+  await prisma.businessUnit.create({ data: { ...O, name: "Customer operations", owner: fin } });
+  await prisma.businessUnit.create({ data: { ...O, name: `${p.sites[0].city} region`, parentId: front.id, owner: siteMgr } });
+
+  await prisma.teamMember.createMany({
+    data: [
+      { ...O, name: lead, pciRole: "PCI lead", email: mail(lead) },
+      { ...O, name: sec, pciRole: "IT security", email: mail(sec) },
+      { ...O, name: fin, pciRole: "Finance", email: mail(fin) },
+      { ...O, name: sponsor, pciRole: "Executive sponsor", email: mail(sponsor) },
+      { ...O, name: digital, pciRole: "Digital channels", email: mail(digital) },
+    ],
+  });
+
+  // Scope
+  const bank = await prisma.acquiringBank.create({ data: { ...O, name: p.banks[0], contactName: p.bankContacts[0], email: `merchants@${p.banks[0].split(" ")[0].toLowerCase()}.demo` } });
+  const bank2 = await prisma.acquiringBank.create({ data: { ...O, name: p.banks[1], contactName: p.bankContacts[1], email: `support@${p.banks[1].split(" ")[0].toLowerCase()}.demo` } });
+  await prisma.merchantProfile.create({ data: { ...O, merchantLevel: p.level, transactionLevel: p.volume, description: p.description, acquiringBankId: bank.id } });
+
+  const [hq, dc, site1, site2, callc] = await Promise.all([
+    prisma.location.create({ data: { ...O, name: "Head office", locationType: "Office", city: p.hq, country: p.country } }),
+    prisma.location.create({ data: { ...O, name: "Primary data centre", locationType: "Data centre", city: p.dc, country: p.country } }),
+    prisma.location.create({ data: { ...O, name: p.sites[0].name, locationType: p.siteType, city: p.sites[0].city, country: p.country } }),
+    prisma.location.create({ data: { ...O, name: p.sites[1].name, locationType: p.siteType, city: p.sites[1].city, country: p.sites[1].city === "Amsterdam" ? "Netherlands" : p.country } }),
+    prisma.location.create({ data: { ...O, name: "Customer contact centre", locationType: "Call centre", city: p.contact, country: p.country } }),
+  ]);
+
+  const proc1 = await prisma.processor.create({ data: { ...O, name: "PayStream Processing", contactName: "Nina Ross", pciCompliant: true, aocExpiry: d(210 - v * 9) } });
+  const proc2 = await prisma.processor.create({ data: { ...O, name: "SwiftGate Payments", contactName: "Omar Said", pciCompliant: true, aocExpiry: d(25 + v * 11) } });
+
+  const prodPos = await prisma.product.create({ data: { ...O, name: "StoreTill POS 8", vendor: "TillWorks", description: "Point of sale software" } });
+  const prodWeb = await prisma.product.create({ data: { ...O, name: "Hosted payment page", vendor: "SwiftGate", description: "iFrame checkout, card data never touches our servers" } });
+
+  const sysOms = await prisma.systemRef.create({ data: { ...O, name: p.industry.includes("Bank") || p.industry === "Consumer credit" || p.industry === "Merchant banking" ? "Loan account platform" : p.industry === "Utilities" ? "Customer billing system" : "Order management system", description: "Stores account history and payment tokens only", storesCardData: false } });
+  const sysTel = await prisma.systemRef.create({ data: { ...O, name: "Contact centre telephony", description: "Pause-and-resume call recording", storesCardData: false } });
+
+  const ccCompliant = v % 3 !== 0;
+  const tpHost = await prisma.thirdParty.create({ data: { ...O, name: "CloudNine Hosting", supplierType: "Hosting", services: "Web hosting and WAF", contactName: "Eva Grant", email: "eva@cloudnine.demo", pciCompliant: true, aocExpiry: d(160 - v * 7) } });
+  const tpIt = await prisma.thirdParty.create({ data: { ...O, name: "SecureOps Managed IT", supplierType: "Managed IT", services: "Firewall management, patching", pciCompliant: true, aocExpiry: d(40 + v * 13) } });
+  const tpCc = await prisma.thirdParty.create({ data: { ...O, name: "VoiceLine Contact Centre", supplierType: "Call centre", services: "Overflow phone payments", pciCompliant: ccCompliant, aocExpiry: d(ccCompliant ? 120 + v * 5 : -20 - v) } });
+
+  const mid = (n: number) => `MID-${4400 + v * 37}${String(n).padStart(3, "0")}`;
+  const [cPos, cWeb, cMoto] = p.channels;
+  const chPos = await prisma.paymentChannel.create({
+    data: {
+      ...O, name: cPos.name, description: cPos.desc, channelType: "Card present (POS)", merchantId: mid(21), saqType: cPos.saq, aocType: "Merchant", aocExpiry: d(190 - v * 15), acquiringBankId: bank.id,
+      locations: { connect: [{ id: site1.id }, { id: site2.id }] }, processors: { connect: [{ id: proc1.id }] }, products: { connect: [{ id: prodPos.id }] }, systems: { connect: [{ id: sysOms.id }] }, thirdParties: { connect: [{ id: tpIt.id }] },
+    },
+  });
+  const chWeb = await prisma.paymentChannel.create({
+    data: {
+      ...O, name: cWeb.name, description: cWeb.desc, channelType: "E-commerce", merchantId: mid(77), saqType: cWeb.saq, aocType: "Merchant", aocExpiry: d(300 - v * 20), acquiringBankId: bank2.id,
+      locations: { connect: [{ id: dc.id }] }, processors: { connect: [{ id: proc2.id }] }, products: { connect: [{ id: prodWeb.id }] }, systems: { connect: [{ id: sysOms.id }] }, thirdParties: { connect: [{ id: tpHost.id }] },
+    },
+  });
+  const chMoto = await prisma.paymentChannel.create({
+    data: {
+      ...O, name: cMoto.name, description: cMoto.desc, channelType: "Mail / Telephone order (MOTO)", merchantId: mid(93), saqType: cMoto.saq, aocType: "Merchant", aocExpiry: d(v % 2 ? 90 + v * 8 : -12 - v), acquiringBankId: bank.id,
+      locations: { connect: [{ id: callc.id }] }, processors: { connect: [{ id: proc1.id }] }, systems: { connect: [{ id: sysTel.id }] }, thirdParties: { connect: [{ id: tpCc.id }] },
+    },
+  });
+
+  // Policies
+  await prisma.policy.create({ data: { ...O, name: "Information security policy", pciRequirement: "12.1", version: `${3 + (v % 3)}.${v % 4}`, owner: sec, status: "Approved", lastReviewed: d(-120 + v * 4), nextReview: d(245 + v * 4), channels: { connect: [{ id: chPos.id }, { id: chWeb.id }, { id: chMoto.id }] } } });
+  const polAccess = await prisma.policy.create({ data: { ...O, name: "Access control policy", pciRequirement: "7.1, 8.1", version: "3.0", owner: sec, status: "Approved", lastReviewed: d(-200), nextReview: d(30 - v * 4) } });
+  const polDevice = await prisma.policy.create({ data: { ...O, name: "POS device inspection procedure", pciRequirement: "9.5", version: "1.3", owner: ops, status: "Approved", lastReviewed: d(-60), nextReview: d(305), channels: { connect: [{ id: chPos.id }] }, locations: { connect: [{ id: site1.id }, { id: site2.id }] } } });
+  const irOverdue = v % 2 === 0;
+  const polIr = await prisma.policy.create({ data: { ...O, name: "Incident response plan", pciRequirement: "12.10", version: "2.1", owner: lead, status: "Approved", lastReviewed: d(irOverdue ? -400 : -100), nextReview: d(irOverdue ? -35 : 265) } });
+  await prisma.policy.create({ data: { ...O, name: "Vendor management policy", pciRequirement: "12.8", version: "0.9", owner: fin, status: v % 4 === 3 ? "Approved" : "Draft" } });
+
+  // Projects
+  const p2pePct = 20 + ((v * 17) % 75);
+  const prjP2pe = await prisma.project.create({ data: { ...O, name: `Roll out P2PE terminals to all ${p.siteType.toLowerCase()} sites`, owner: ops, status: "In progress", percentComplete: p2pePct, startDate: d(-90), dueDate: d(45 - v * 3) } });
+  const prjSeg = await prisma.project.create({ data: { ...O, name: "Network segmentation test", owner: sec, status: v % 3 === 1 ? "Completed" : "Planned", percentComplete: v % 3 === 1 ? 100 : 0, startDate: d(10), dueDate: d(60) } });
+  const prjCc = await prisma.project.create({ data: { ...O, name: "Replace contact centre provider", owner: fin, status: ccCompliant ? "On hold" : "In progress", percentComplete: 10 + v * 6, startDate: d(-40), dueDate: d(-5 + v * 4) } });
+
+  // Assets
+  const s1 = p.sites[0].short, s2 = p.sites[1].short;
+  const ip = (n: number) => `10.${20 + v}.${n}`;
+  const assetRows = [
+    { assetCode: `POS-${s1.replace(/\D/g, "") || "01"}-01`, name: `${s1} PIN pad 1`, assetType: "PIN pad", channelId: chPos.id, locationId: site1.id, businessUnitId: front.id, owner: siteMgr, serialNumber: `PP8-${22931 + v * 101}`, model: "Ingenico Lane/3000", p2peCapable: true, riskAssessmentStatus: "Completed", processorId: proc1.id, productId: prodPos.id },
+    { assetCode: `POS-${s1.replace(/\D/g, "") || "01"}-02`, name: `${s1} PIN pad 2`, assetType: "PIN pad", channelId: chPos.id, locationId: site1.id, businessUnitId: front.id, owner: siteMgr, serialNumber: `PP8-${22932 + v * 101}`, model: "Ingenico Lane/3000", p2peCapable: true, riskAssessmentStatus: "Completed", processorId: proc1.id },
+    { assetCode: `POS-${s2.replace(/\D/g, "") || "02"}-01`, name: `${s2} till`, assetType: "POS terminal", channelId: chPos.id, locationId: site2.id, businessUnitId: front.id, owner: siteMgr, serialNumber: `TW-${88120 + v * 7}`, model: "TillWorks T8", riskAssessmentStatus: "In progress", productId: prodPos.id },
+    { assetCode: "NET-DC-FW1", name: "Data centre firewall", assetType: "Firewall", channelId: chWeb.id, locationId: dc.id, businessUnitId: it.id, owner: sec, ipAddress: `${ip(0)}.1`, model: "Palo Alto PA-3220", riskAssessmentStatus: "Completed", thirdPartyId: tpIt.id },
+    { assetCode: "NET-S1-SW", name: `${s1} switch`, assetType: "Network device", channelId: chPos.id, locationId: site1.id, businessUnitId: it.id, owner: sec, ipAddress: `${ip(14)}.2`, riskAssessmentStatus: "Completed" },
+    { assetCode: "SRV-APP-01", name: `${sysOms.name} server`, assetType: "Server", channelId: chWeb.id, locationId: dc.id, businessUnitId: digi.id, owner: digital, ipAddress: `${ip(5)}.20`, riskAssessmentStatus: "Completed", systemId: sysOms.id },
+    { assetCode: "APP-WEB", name: `${cWeb.name} front end`, assetType: "Application", channelId: chWeb.id, locationId: dc.id, businessUnitId: digi.id, owner: digital, riskAssessmentStatus: v % 2 ? "Completed" : "In progress", productId: prodWeb.id, thirdPartyId: tpHost.id },
+    { assetCode: "WS-CC-01", name: `Contact centre agent PCs (x${12 + v * 3})`, assetType: "Workstation", channelId: chMoto.id, locationId: callc.id, businessUnitId: front.id, owner: fin, quantity: 12 + v * 3, riskAssessmentStatus: pick(["Not started", "In progress", "Completed"], v), thirdPartyId: tpCc.id },
+    { assetCode: "PAP-HQ", name: "Signed chargeback forms archive", assetType: "Paper records", channelId: chMoto.id, locationId: hq.id, businessUnitId: front.id, owner: fin, riskAssessmentStatus: "Not started" },
+  ];
+  const assets = [];
+  for (const a of assetRows) {
+    assets.push(
+      await prisma.asset.create({
+        data: { ...O, ...a, policies: { connect: a.assetType === "PIN pad" ? [{ id: polDevice.id }] : [{ id: polAccess.id }] }, projects: { connect: a.assetType === "PIN pad" || a.assetType === "POS terminal" ? [{ id: prjP2pe.id }] : [] } },
+      }),
+    );
+  }
+
+  // Risks
+  if (!ccCompliant) {
+    await prisma.risk.create({ data: { ...O, name: "Contact centre provider AOC expired", description: "VoiceLine has not supplied a current Attestation of Compliance.", rating: "HIGH", status: "OPEN", owner: fin, resolveBy: d(14), businessUnitId: front.id, thirdParties: { connect: [{ id: tpCc.id }] }, channels: { connect: [{ id: chMoto.id }] }, projects: { connect: [{ id: prjCc.id }] }, assets: { connect: [{ id: assets[7].id }] } } });
+  }
+  await prisma.risk.create({ data: { ...O, name: `Legacy till without P2PE at ${s2}`, description: `${p.sites[1].name} still runs a non-P2PE terminal, keeping it in full scope.`, rating: "MEDIUM", status: p2pePct > 80 ? "RESOLVED" : "IN_PROGRESS", owner: ops, resolveBy: d(45), ...(p2pePct > 80 ? { resolution: "Terminal replaced with P2PE device.", resolvedAt: d(-7) } : {}), businessUnitId: front.id, assets: { connect: [{ id: assets[2].id }] }, projects: { connect: [{ id: prjP2pe.id }] }, channels: { connect: [{ id: chPos.id }] } } });
+  if (irOverdue) {
+    await prisma.risk.create({ data: { ...O, name: "Incident response plan overdue for review", rating: "MEDIUM", status: "OPEN", owner: lead, resolveBy: d(-3), policies: { connect: [{ id: polIr.id }] } } });
+  }
+  if (v % 3 !== 1) {
+    await prisma.risk.create({ data: { ...O, name: "Segmentation not tested this year", rating: "LOW", status: "OPEN", owner: sec, resolveBy: d(60), projects: { connect: [{ id: prjSeg.id }] }, assets: { connect: [{ id: assets[3].id }] } } });
+  }
+  await prisma.risk.create({ data: { ...O, name: `Shared admin account on ${s1} switch`, rating: "HIGH", status: "RESOLVED", owner: sec, resolution: "Individual accounts created via RADIUS; shared account disabled.", resolvedAt: d(-30 - v), policies: { connect: [{ id: polAccess.id }] }, assets: { connect: [{ id: assets[4].id }] } } });
+  if (v % 4 === 2) {
+    await prisma.risk.create({ data: { ...O, name: "Card numbers found in call recordings", description: "Sample of recordings shows pause-and-resume not always used by agents.", rating: "HIGH", status: "IN_PROGRESS", owner: fin, resolveBy: d(21), channels: { connect: [{ id: chMoto.id }] }, assets: { connect: [{ id: assets[7].id }] } } });
+  }
+
+  // Assurance
+  const qsaResult = pick(["Pass", "Pass", "Pending", "Pass", "Fail"], v);
+  await prisma.review.createMany({
+    data: [
+      { ...O, kind: "QSA", title: "Annual PCI DSS v4.0.1 assessment", company: "AuditCo Security", assessor: "Alex Morgan", reviewDate: d(-150 + v * 6), nextDue: d(215 + v * 6), result: qsaResult, notes: qsaResult === "Fail" ? "Two requirements not in place; remediation plan agreed." : "ROC issued; compensating controls documented." },
+      { ...O, kind: "ASV", title: "Q3 external vulnerability scan", company: "ScanSafe ASV", reviewDate: d(-70 + v * 2), nextDue: d(20 + v * 2), result: v % 5 === 3 ? "Fail" : "Pass" },
+      { ...O, kind: "ASV", title: "Q2 external vulnerability scan", company: "ScanSafe ASV", reviewDate: d(-160), nextDue: d(-70), result: "Pass" },
+    ],
+  });
+  await prisma.training.createMany({
+    data: [
+      { ...O, title: "PCI awareness 2026", attendee: siteMgr, status: "Completed", dueDate: d(-60), completedAt: d(-75) },
+      { ...O, title: "PCI awareness 2026", attendee: analyst, status: "Completed", dueDate: d(-60), completedAt: d(-70) },
+      { ...O, title: "PCI awareness 2026", attendee: digital, status: "Completed", dueDate: d(-60), completedAt: d(-90) },
+      { ...O, title: "PCI awareness 2026", attendee: fin, status: v % 2 ? "Completed" : "Overdue", dueDate: d(-60), ...(v % 2 ? { completedAt: d(-62) } : {}) },
+      { ...O, title: "POS tamper inspection", attendee: `${s1} staff`, status: "Completed", dueDate: d(-30), completedAt: d(-31) },
+      { ...O, title: "POS tamper inspection", attendee: `${s2} staff`, status: "Assigned", dueDate: d(15) },
+    ],
+  });
+  await prisma.pciRequest.createMany({
+    data: [
+      { ...O, title: `MID for new ${p.siteType.toLowerCase()} site`, requestType: "New MID", requestedBy: ops, status: "Approved", decidedAt: d(-10) },
+      { ...O, title: `Add Apple Pay to ${cWeb.name.toLowerCase()}`, requestType: "Scope change", requestedBy: digital, status: "Submitted" },
+    ],
+  });
+
+  return org;
+}
+
+async function main() {
+  if (process.argv.includes("--reset")) {
+    await prisma.organization.deleteMany({});
+    await prisma.user.deleteMany({});
+    await prisma.auditLog.deleteMany({});
+  }
+  if (await prisma.user.count()) {
+    console.log("Database already has users; skipping seed (use --reset to wipe and reseed).");
+    return;
+  }
+  const hash = await bcrypt.hash(DEMO_PASSWORD, 12);
+
+  await prisma.user.create({ data: { email: "admin@scopelight.demo", name: "Platform Admin", role: "PLATFORM_ADMIN", passwordHash: hash } });
+
+  for (const [i, profile] of PROFILES.entries()) {
+    // The read-only QSA login is attached to the first organisation.
+    const extra = i === 0 ? [{ email: "qsa@auditco.demo", name: "Alex Morgan (QSA)", role: "AUDITOR" as const }] : [];
+    const org = await seedOrg(profile, i, hash, extra);
+    console.log(`Seeded ${org.name} (merchant@${profile.key}.demo)`);
+  }
+
+  // Never print a password that was set on purpose: it would end up in the cloud log.
+  const shown = process.env.DEMO_PASSWORD ? "the DEMO_PASSWORD you set" : DEMO_PASSWORD;
+  console.log(`Seeded ${PROFILES.length} demo organisations. Sign in with merchant@barclays.demo / ${shown}`);
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(() => prisma.$disconnect());

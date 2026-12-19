@@ -1,0 +1,460 @@
+// Scopelight - modernized data model.
+// Each model notes the legacy SQL Server table(s) (PCICompliance_dbV2.1) it replaces.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  PLATFORM_ADMIN // legacy AdminMaster (site administrator)
+  MERCHANT_ADMIN // legacy customer account owner
+  MERCHANT_USER  // legacy CustomerUserMaster
+  AUDITOR        // QSA / ASV reviewer (legacy QSA/ASV review logins), read-only
+}
+
+enum Rating {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum RiskStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+}
+
+enum ReviewKind {
+  QSA
+  ASV
+}
+
+/// Merchant company (legacy Customer / company registration)
+model Organization {
+  id        Int      @id @default(autoincrement())
+  name      String
+  industry  String?
+  contactName  String?
+  contactEmail String?
+  phone     String?
+  address   String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  users           User[]
+  businessUnits   BusinessUnit[]
+  merchantProfiles MerchantProfile[]
+  acquiringBanks  AcquiringBank[]
+  paymentChannels PaymentChannel[]
+  locations       Location[]
+  processors      Processor[]
+  products        Product[]
+  systems         SystemRef[]
+  assets          Asset[]
+  risks           Risk[]
+  policies        Policy[]
+  projects        Project[]
+  thirdParties    ThirdParty[]
+  reviews         Review[]
+  trainings       Training[]
+  teamMembers     TeamMember[]
+  pciRequests     PciRequest[]
+  documents       Document[]
+  comments        Comment[]
+  auditLogs       AuditLog[]
+}
+
+/// legacy CustomerUserMaster / AdminMaster / UserRole / RoleMaster
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(MERCHANT_USER)
+  active       Boolean  @default(true)
+  lastLoginAt  DateTime?
+  failedLogins Int      @default(0)
+  lockedUntil  DateTime?
+  createdAt    DateTime @default(now())
+  orgId        Int?
+  org          Organization? @relation(fields: [orgId], references: [id])
+  businessUnitId Int?
+  businessUnit BusinessUnit? @relation(fields: [businessUnitId], references: [id])
+}
+
+/// PCI unit / sub unit (legacy DeptMaster, CustomerDepartment, OrganisationTree)
+model BusinessUnit {
+  id        Int      @id @default(autoincrement())
+  orgId     Int
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name      String
+  description String?
+  owner     String?
+  parentId  Int?
+  parent    BusinessUnit?  @relation("BuTree", fields: [parentId], references: [id])
+  children  BusinessUnit[] @relation("BuTree")
+  users     User[]
+  assets    Asset[]
+  risks     Risk[]
+  archived  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+/// legacy acquiring bank registration (Merchant profile popup)
+model AcquiringBank {
+  id        Int      @id @default(autoincrement())
+  orgId     Int
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name      String
+  contactName String?
+  email     String?
+  phone     String?
+  address   String?
+  active    Boolean  @default(true)
+  merchantProfiles MerchantProfile[]
+  paymentChannels  PaymentChannel[]
+  archived  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+/// PCI Merchant Profile tab (PCI Speed of Light set-up)
+model MerchantProfile {
+  id        Int      @id @default(autoincrement())
+  orgId     Int
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  merchantLevel   String // Level 1..4
+  transactionLevel String?
+  description     String?
+  acquiringBankId Int?
+  acquiringBank   AcquiringBank? @relation(fields: [acquiringBankId], references: [id])
+  archived  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+/// legacy PCIScopeMaster + ChannelMaster (payment channel, SAQ/AOC)
+model PaymentChannel {
+  id          Int      @id @default(autoincrement())
+  orgId       Int
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name        String
+  channelType String   // e-commerce, MOTO, card present, ...
+  merchantId  String?  // MID
+  saqType     String?
+  aocType     String?
+  aocExpiry   DateTime?
+  description String?
+  acquiringBankId Int?
+  acquiringBank   AcquiringBank? @relation(fields: [acquiringBankId], references: [id])
+  locations   Location[]
+  processors  Processor[]
+  products    Product[]
+  systems     SystemRef[]
+  assets      Asset[]
+  risks       Risk[]
+  policies    Policy[]
+  thirdParties ThirdParty[]
+  archived    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+/// legacy LocationMaster / PCIScopeLocationMaster
+model Location {
+  id        Int      @id @default(autoincrement())
+  orgId     Int
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name      String
+  address   String?
+  city      String?
+  country   String?
+  locationType String?
+  channels  PaymentChannel[]
+  assets    Asset[]
+  policies  Policy[]
+  archived  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+/// legacy ProcessorMaster / PCIScopeProcessorMaster (payment processor)
+model Processor {
+  id        Int      @id @default(autoincrement())
+  orgId     Int
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name      String
+  contactName String?
+  email     String?
+  pciCompliant Boolean @default(false)
+  aocExpiry DateTime?
+  channels  PaymentChannel[]
+  assets    Asset[]
+  archived  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+/// legacy ProductMaster / PCIScopeProductMaster
+model Product {
+  id        Int      @id @default(autoincrement())
+  orgId     Int
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name      String
+  description String?
+  vendor    String?
+  channels  PaymentChannel[]
+  assets    Asset[]
+  archived  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+/// legacy SystemMaster / PCIScopeSystemMaster (reference systems)
+model SystemRef {
+  id        Int      @id @default(autoincrement())
+  orgId     Int
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name      String
+  description String?
+  storesCardData Boolean @default(false)
+  channels  PaymentChannel[]
+  assets    Asset[]
+  archived  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+/// Asset register (legacy AssetRegister / AssetRegistration / AssetMultipleUpload)
+model Asset {
+  id            Int      @id @default(autoincrement())
+  orgId         Int
+  org           Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  assetCode     String?
+  name          String
+  description   String?
+  assetType     String
+  ipAddress     String?
+  serialNumber  String?
+  model         String?
+  contractStatus String?
+  p2peCapable   Boolean  @default(false)
+  supplier      String?
+  terminalType  String?
+  quantity      Int      @default(1)
+  owner         String?
+  riskAssessmentStatus String? // Not started / In progress / Completed
+  riskComment   String?
+  comment       String?
+  channelId     Int?
+  channel       PaymentChannel? @relation(fields: [channelId], references: [id])
+  locationId    Int?
+  location      Location? @relation(fields: [locationId], references: [id])
+  processorId   Int?
+  processor     Processor? @relation(fields: [processorId], references: [id])
+  productId     Int?
+  product       Product? @relation(fields: [productId], references: [id])
+  systemId      Int?
+  system        SystemRef? @relation(fields: [systemId], references: [id])
+  thirdPartyId  Int?
+  thirdParty    ThirdParty? @relation(fields: [thirdPartyId], references: [id])
+  businessUnitId Int?
+  businessUnit  BusinessUnit? @relation(fields: [businessUnitId], references: [id])
+  policies      Policy[]
+  projects      Project[]
+  risks         Risk[]
+  archived      Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+/// Risk register (legacy RiskRegister / RiskRegistration / RiskResolution / Risk*Master link tables)
+model Risk {
+  id          Int        @id @default(autoincrement())
+  orgId       Int
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  rating      Rating     @default(MEDIUM)
+  status      RiskStatus @default(OPEN)
+  owner       String?
+  resolveBy   DateTime?
+  resolution  String?
+  resolvedAt  DateTime?
+  businessUnitId Int?
+  businessUnit BusinessUnit? @relation(fields: [businessUnitId], references: [id])
+  assets      Asset[]
+  policies    Policy[]
+  projects    Project[]
+  thirdParties ThirdParty[]
+  channels    PaymentChannel[]
+  archived    Boolean    @default(false)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+/// Policy register (legacy PolicyMaster + Policy*Master link tables)
+model Policy {
+  id          Int      @id @default(autoincrement())
+  orgId       Int
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  version     String?
+  owner       String?
+  pciRequirement String? // e.g. "Req 12.1"
+  lastReviewed DateTime?
+  nextReview  DateTime?
+  status      String   @default("Draft") // Draft / Approved / Retired
+  channels    PaymentChannel[]
+  locations   Location[]
+  assets      Asset[]
+  risks       Risk[]
+  projects    Project[]
+  archived    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+/// Project register (legacy ProjectMaster, ProjectAssetMaster, ProjectEscalationMaster, MilestonesMaster)
+model Project {
+  id          Int      @id @default(autoincrement())
+  orgId       Int
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  owner       String?
+  startDate   DateTime?
+  dueDate     DateTime?
+  status      String   @default("Planned") // Planned / In progress / Completed / On hold
+  percentComplete Int  @default(0)
+  assets      Asset[]
+  policies    Policy[]
+  risks       Risk[]
+  archived    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+/// Third party / service provider register (legacy ThirdPartyMaster + link tables)
+model ThirdParty {
+  id          Int      @id @default(autoincrement())
+  orgId       Int
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name        String
+  supplierType String?
+  services    String?
+  contactName String?
+  email       String?
+  phone       String?
+  pciCompliant Boolean @default(false)
+  aocExpiry   DateTime?
+  channels    PaymentChannel[]
+  assets      Asset[]
+  risks       Risk[]
+  archived    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+/// QSA and ASV reviews (legacy QSAReviewMaster / ASVReviewMaster + document tables)
+model Review {
+  id          Int        @id @default(autoincrement())
+  orgId       Int
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  kind        ReviewKind
+  title       String
+  company     String?
+  assessor    String?
+  reviewDate  DateTime?
+  nextDue     DateTime?
+  result      String     @default("Pending") // Pending / Pass / Fail
+  notes       String?
+  archived    Boolean    @default(false)
+  createdAt   DateTime   @default(now())
+}
+
+/// PCI training & awareness (legacy PCITrainingAndAwarenessRegister)
+model Training {
+  id          Int      @id @default(autoincrement())
+  orgId       Int
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  title       String
+  attendee    String
+  dueDate     DateTime?
+  completedAt DateTime?
+  status      String   @default("Assigned") // Assigned / Completed / Overdue
+  archived    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+/// PCI team (legacy RiskPCITEAMMaster / PCI team set-up)
+model TeamMember {
+  id          Int      @id @default(autoincrement())
+  orgId       Int
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name        String
+  pciRole     String   // PCI lead, IT security, Finance, ...
+  email       String?
+  phone       String?
+  archived    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+/// New PCI scope / MID requests (legacy PCIRequest, NewPCIScopeRequestRegister)
+model PciRequest {
+  id          Int      @id @default(autoincrement())
+  orgId       Int
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  title       String
+  requestType String   // New MID / New channel / Scope change
+  requestedBy String?
+  description String?
+  status      String   @default("Submitted") // Submitted / Approved / Rejected / Completed
+  decidedAt   DateTime?
+  archived    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+/// Attachments for any record (replaces the many *DocumentMaster tables and upload folders)
+model Document {
+  id          Int      @id @default(autoincrement())
+  orgId       Int
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  entityType  String
+  entityId    Int
+  fileName    String
+  contentType String
+  size        Int
+  storageKey  String
+  category    String?  // SAQ, AOC, evidence, picture, report
+  uploadedBy  String?
+  createdAt   DateTime @default(now())
+
+  @@index([orgId, entityType, entityId])
+}
+
+/// Comments on any record (replaces AssetCommentMaster, RiskCommentMaster, PolicyCommentMaster, ProjectCommentMaster)
+model Comment {
+  id          Int      @id @default(autoincrement())
+  orgId       Int
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  entityType  String
+  entityId    Int
+  author      String
+  body        String
+  createdAt   DateTime @default(now())
+
+  @@index([orgId, entityType, entityId])
+}
+
+/// Immutable audit trail (PCI DSS Req 10). Replaces legacy ErrorLog-only logging.
+model AuditLog {
+  id          Int      @id @default(autoincrement())
+  orgId       Int?
+  org         Organization? @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  userEmail   String?
+  action      String   // CREATE / UPDATE / ARCHIVE / RESTORE / DELETE / LOGIN / LOGIN_FAILED / UPLOAD / IMPORT
+  entityType  String?
+  entityId    Int?
+  detail      String?
+  ip          String?
+  createdAt   DateTime @default(now())
+
+  @@index([orgId, createdAt])
+}

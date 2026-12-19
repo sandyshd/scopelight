@@ -1,79 +1,149 @@
 # Scopelight
 
-Scopelight is a PCI DSS compliance management web app for merchants. It is a modernized rebuild of the **PCI Compliance web application** (ASP.NET WebForms, .NET 3.5/4.0, SQL Server, 2014–2016), keeping the same business capabilities on a modern, cloud-native stack.
+**Enterprise PCI DSS compliance management, with AI-assisted assessment.**
 
-The name joins PCI *scope*, where every assessment starts, with the "Speed of Light" set-up wizard of the original application.
+Scopelight gives merchants, compliance teams and their assessors one place to define PCI scope, keep compliance registers current, collect evidence and track status against PCI DSS. It is multi-tenant, role-based, fully audited and cloud-native, and it is built to bring AI into the compliance workflow without giving up control of what is recorded.
 
-A merchant uses it to:
+The name joins PCI *scope*, where every assessment starts, with *light*: clear visibility of what is in scope, what is compliant and what needs attention.
 
-- define PCI scope: merchant profile, acquiring banks, payment channels (MID, SAQ type, AOC), locations, processors, products and systems
-- keep the asset, risk, policy, project and third-party registers current, including bulk upload from Excel/CSV
-- track QSA audits, quarterly ASV scans, staff training and PCI requests
-- attach evidence (SAQs, AOCs, reports, pictures, diagrams) and comments to any record
-- see compliance status across 12 areas on one dashboard, with upcoming deadlines
-- keep a full audit trail of sign-ins and changes
+![Node.js 22](https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Azure Container Apps](https://img.shields.io/badge/Azure-Container%20Apps-0078D4?logo=microsoftazure&logoColor=white)
+
+---
+
+## Contents
+
+- [Capabilities](#capabilities)
+- [AI-assisted compliance](#ai-assisted-compliance)
+- [Enterprise security](#enterprise-security)
+- [Architecture](#architecture)
+- [Compliance scoring](#compliance-scoring)
+- [Getting started](#getting-started)
+- [Testing](#testing)
+- [Deployment](#deployment)
+- [Roadmap](#roadmap)
+
+---
+
+## Capabilities
+
+### PCI scope management
+- Merchant profiles and acquiring banks
+- Payment channels with MID, SAQ type and Attestation of Compliance (AOC) validity
+- Locations, payment processors, products and systems, all linked to the channels they support
+- PCI units arranged as an organisation tree
+
+### Compliance registers
+- **Assets**, **risks**, **policies**, **projects** and **third parties**, with links between records in both directions
+- **QSA audits** and quarterly **ASV scans**
+- **Training & awareness** and **PCI requests**
+- Bulk upload from Excel or CSV with row-by-row validation, and Excel export from every register
+
+### Evidence and collaboration
+- Attach SAQs, AOCs, reports, diagrams and photos to any record by drag and drop
+- Comments and an activity timeline on every record
+- Archive and restore, singly or in bulk
+
+### Compliance visibility
+- A dashboard scoring 12 compliance areas, with an overall status and upcoming deadlines
+- Deadline alerts in the application shell
+- Global search across all registers (Ctrl+K or /)
+
+### User experience
+- Responsive, keyboard-accessible interface with light and dark themes
+- One status scale everywhere: green (90% and above), amber (60–89%), red (below 60%)
+- Sectioned forms with searchable pickers, inline validation and a sticky save bar
+- A four-step import wizard: download template, upload, review errors, import
+
+---
+
+## AI-assisted compliance
+
+Scopelight's AI layer is designed to cut the manual effort in PCI DSS compliance: reading evidence, mapping data, answering questions and preparing for assessment. AI drafts; people decide.
+
+| Capability | What it does | Status |
+|---|---|---|
+| **Evidence reader** | Reads supplier AOCs, ASV scan reports and SAQs, and proposes field values (such as validity dates and scan results) with the passage each value came from | Planned |
+| **Smart import** | Maps unfamiliar spreadsheet columns to Scopelight fields during bulk upload | Planned |
+| **Compliance assistant** | Answers questions across all registers, cites the records it used, and proposes changes for approval | Planned |
+| **Gap analysis and QSA prep pack** | Works through PCI DSS requirements 1–12, drafts responses with evidence, flags gaps as risks or projects, and produces an Excel pack for the assessor | Planned |
+| **Deadline watcher** | Detects expiring AOCs, overdue scans and other deadlines nightly, and drafts reminders and a weekly digest | Planned |
+
+### AI governance
+
+Every AI capability follows the same controls:
+
+- **Opt-in per organisation.** AI is off by default; a merchant admin enables it.
+- **Human approval.** AI changes are saved as proposals. Approving one applies it through the same validation as the forms, and the audit trail records who approved it.
+- **No cardholder data.** Every request is screened for card numbers (Luhn-validated) before it leaves the platform.
+- **Tenant-safe by design.** Organisation and role always come from the signed-in session, never from the model. Auditors get read-only tools.
+- **Prompt-injection resistant.** Document text is treated as data. Content in a supplier document cannot change a record without human approval.
+- **Fully audited and capped.** Every AI action and tool call is logged, with monthly usage limits per organisation.
+- **Server-side only.** The browser never calls the AI service, and API keys are held as platform secrets.
+
+See the [implementation plan](docs/implementation-plan.md) for design detail and delivery phases.
+
+---
+
+## Enterprise security
+
+Scopelight stores PCI compliance records, not cardholder data. Its own controls follow PCI DSS v4.0.1 where they apply.
+
+| Area | Control |
+|---|---|
+| **Multi-tenancy** | Every query is scoped to the user's organisation, and linked records are checked to belong to the same organisation |
+| **Access control** | Four roles: platform admin, merchant admin, merchant user, and auditor (read only). Only admins manage users or permanently delete records, and only after archiving |
+| **Authentication** | bcrypt password hashing (cost 12); minimum 12 characters with letters and numbers (Req. 8.3.6) |
+| **Account protection** | 30-minute lockout after 10 failed sign-ins (Req. 8.3.4); sign-in rate limiting per IP address |
+| **Sessions** | 15-minute idle sign-out (Req. 8.2.8); 8-hour session cookie with `HttpOnly`, `Secure` and `SameSite=Strict` |
+| **Web protection** | CSRF defence on state-changing calls; strict Content Security Policy and security headers (Helmet) |
+| **Audit trail** | Sign-ins, failed sign-ins, creates, updates, archives, deletes, uploads, imports and exports, with user, time and IP address (Req. 10) |
+| **File handling** | File type allow-list and size limit; files held privately in Blob Storage and served only through the API |
+| **Secrets and transport** | No secrets in code; secrets held in the platform's secret store; TLS to the database with certificate verification |
+
+---
 
 ## Architecture
 
-| Layer | Legacy (2016) | Modernized |
-|---|---|---|
-| UI | ASP.NET WebForms (.aspx, master pages, postbacks), jQuery, Uploadify | React 19 single-page app (Vite, TypeScript, TanStack Query) on the Mantine design system, with light and dark themes; responsive and keyboard accessible |
-| API | Code-behind + BLL/DAL class libraries | Node.js 22 + Express REST API in TypeScript, Zod validation |
-| Data | SQL Server, ~90 tables, stored procedures | PostgreSQL 16, 22 tables via Prisma ORM with versioned migrations |
-| Files | Local folders on the web server (`RiskDocuments`, `SAQ_AOC_Documents`, ...) | Azure Blob Storage (local disk in development) |
-| Hosting | IIS on a Windows server | One Docker container on Azure Container Apps (scales to zero) |
-| Config | Plaintext connection strings in Web.config | Environment variables / Container App secrets |
-
-The API and UI are both driven by one metadata file, [`shared/entities.ts`](shared/entities.ts). Each register is declared once (fields, types, links, list columns); the API derives validation, tenant-safe queries, Excel import/export, and the UI derives list pages, forms and detail pages from it. Adding a register means adding one entry there and one Prisma model.
-
-### User interface
-
-The UI is built on a small design system ([`web/src/theme.ts`](web/src/theme.ts), [`web/src/styles.css`](web/src/styles.css)) on top of Mantine: Inter and JetBrains Mono type, a blue brand colour, and one green / amber / red scale for compliance status everywhere (90% and above, 60–89%, below 60%).
-
-- **App shell**: grouped sidebar with live record counts, workspace switcher for platform admins, deadline alerts, user menu, light/dark mode.
-- **Global search**: press Ctrl+K (or /) to search every register and jump to any page.
-- **Registers**: search, filters, sortable columns, row actions, multi-select bulk archive/restore, pagination, Excel export.
-- **Records**: tabs for overview, linked records (both directions), documents (drag-and-drop upload), comments and an activity timeline from the audit trail.
-- **Forms**: sectioned layout with searchable pickers, date pickers, inline validation and a sticky save bar.
-- **Bulk upload**: a four-step wizard (template, upload, review errors row by row, import).
-
-```
-web/      React app (pages: Dashboard, RegisterList, RecordForm, RecordDetail, BulkUpload, Users, AuditLog, ...)
-server/   Express API, Prisma schema and migrations, seed data
-shared/   Register metadata shared by API and UI
-deploy/   Azure deployment script
-e2e/      Browser smoke test
-```
-
-## Legacy to modern mapping
-
-| Legacy screens / tables | Modern register |
+| Layer | Technology |
 |---|---|
-| PCI Speed of Light set-up: Merchant Profile tab, acquiring bank popup | Merchant profiles, Acquiring banks |
-| `PCI_Scope.aspx`, `PaymentChannelDetails.aspx`; `PCIScopeMaster`, `ChannelMaster`, `PCIScope*Master` | Payment channels (linked locations, processors, products, systems, third parties) |
-| `PCILocation.aspx`, `PCILocationMultipleUpload.aspx`; `LocationMaster` | Locations (+ bulk upload) |
-| `PaymentProcessor.aspx`; `ProcessorMaster` | Payment processors |
-| `PCIProduct.aspx`, `ReferenceSystem.aspx`; `ProductMaster`, `SystemMaster` | Products, Systems |
-| `AssetRegister/Registration/Details/MultipleUpload.aspx`; `AssetCommentMaster`, `PolicyAssetMaster`, `ProjectAssetMaster` | Assets (+ bulk upload, comments, documents) |
-| `RiskRegister/Registration/Details/Resolution.aspx`; `RiskResolution`, `Risk*Master` link tables | Risks (rating, owner, resolve-by, resolution, links to assets, channels, policies, projects, third parties) |
-| `PolicyRegister/Registration/Details.aspx`; `PolicyMaster`, `Policy*Master` | Policies |
-| `ProjectRegister/Registration/Details.aspx`; `ProjectMaster`, `ProjectEscalationMaster`, `MilestonesMaster` | Projects |
-| `ThirdPartyRegister/Details.aspx`; `ThirdPartyMaster`, `ThirdParty*Master` | Third parties |
-| `QSARegister`, `ASVRegister`, `QSAReview`, `ASVReview`; `QSAReviewMaster`, `ASVReviewMaster` | QSA / ASV reviews |
-| `PCITrainingAndAwarenessRegister.aspx` | Training & awareness |
-| `PCIRequest*.aspx`, `NewPCIScopeRequestRegister.aspx` | PCI requests |
-| `CustomerDepartment.aspx`, `OrganisationTree.aspx`; `DeptMaster` | PCI units (with parent/child tree) |
-| `PCIComplianceStatus.aspx`, `PCI_Compliance_Status.rdlc` graph | Compliance dashboard (same areas, explicit scoring rules) |
-| `CustomerLogin`, `CustomerUserMaster`, `AdminMaster`, `UserRole`, `RoleMaster`, `MenuRoleMaster` | Users with 4 roles: platform admin, merchant admin, merchant user, auditor (read only) |
-| Admin `CustomerList`, `CompanyRegistrationRequest` | Merchant organisations (multi-tenant) |
-| `*DocumentMaster` tables + upload folders | One `Document` table + Blob Storage |
-| `ErrorLog` | `AuditLog` (who, what, when, IP) plus server error logging |
+| **Frontend** | React 19 single-page application, Vite, TypeScript, TanStack Query, Mantine design system |
+| **API** | Node.js 22, Express, TypeScript, Zod validation |
+| **Data** | PostgreSQL 16 via Prisma ORM, with versioned migrations |
+| **Documents** | Azure Blob Storage (local disk in development) |
+| **Hosting** | Single Docker container on Azure Container Apps, scaling to zero when idle |
+| **Configuration** | Environment variables and Container Apps secrets |
 
-Not migrated in this version: LiveChat, FastTrack wizard, Level 4 module, Help content editor, e-mail notifications, Prioritized Approach milestones.
+### Metadata-driven design
+
+The API and the UI are both driven by one metadata file, [`shared/entities.ts`](shared/entities.ts). Each register is declared once (fields, types, links and list columns). From that declaration:
+
+- the **API** derives validation, tenant-scoped queries, and Excel import and export
+- the **UI** derives list pages, forms and detail pages
+
+Adding a register means one entry in `shared/entities.ts` and one Prisma model.
+
+The design system lives in [`web/src/theme.ts`](web/src/theme.ts) and [`web/src/styles.css`](web/src/styles.css): Inter and JetBrains Mono type, a blue brand colour, and the shared compliance status scale.
+
+### Repository layout
+
+```
+web/       React application (dashboard, registers, record forms and detail, bulk upload, users, audit log)
+server/    Express API, Prisma schema and migrations, seed data
+shared/    Register metadata shared by API and UI
+deploy/    Azure deployment script
+e2e/       Browser end-to-end smoke test
+docs/      Design and implementation plans
+```
+
+---
 
 ## Compliance scoring
 
-Each area scores 0–100% (90+ Compliant, 60–89 At risk, below 60 Non-compliant). Overall is the average.
+Each area scores 0–100%: **Compliant** (90 and above), **At risk** (60–89) or **Non-compliant** (below 60). The overall score is the average of the areas.
 
 | Area | Rule |
 |---|---|
@@ -85,56 +155,51 @@ Each area scores 0–100% (90+ Compliant, 60–89 At risk, below 60 Non-complian
 | Policies | Share approved and reviewed in the last 12 months |
 | Assets | Share with a completed risk assessment |
 | Projects | Share not overdue |
-| QSA report | Latest QSA: Pass and not yet due = 100%, Pending = 50% |
-| ASV scan | Latest ASV: Pass within 90 days = 100%, within 120 days = 50% (quarterly scans) |
-| Risks | 100 minus 20 per open high, 5 per open medium, 10 per overdue risk |
+| QSA report | Latest QSA: Pass and not yet due = 100%; Pending = 50% |
+| ASV scan | Latest ASV: Pass within 90 days = 100%; within 120 days = 50% |
+| Risks | 100, minus 20 per open high, 5 per open medium and 10 per overdue risk |
 | Third parties | Share marked PCI compliant with an unexpired AOC |
 
-## Security controls
+---
 
-- Passwords hashed with bcrypt (cost 12); minimum 12 characters with letters and numbers (PCI DSS 8.3.6)
-- Account locks for 30 minutes after 10 failed sign-ins (8.3.4); sign-in rate limit per IP
-- 15-minute idle sign-out in the browser (8.2.8); 8-hour session cookie, `HttpOnly`, `Secure`, `SameSite=Strict`
-- CSRF defence: state-changing API calls require a custom header
-- Strict Content Security Policy and security headers (Helmet)
-- Tenant isolation: every query is scoped to the user's organisation, and linked records are checked to belong to the same organisation
-- Role-based access: auditors are read only; only admins can manage users or permanently delete (only after archiving)
-- Audit trail of sign-ins, failed sign-ins, creates, updates, archives, deletes, uploads, imports and exports (Req. 10)
-- Upload type allow-list and size limit; files stored privately in Blob Storage and served only through the API
-- No secrets in code; database connections use TLS
+## Getting started
 
-The app stores PCI compliance records, not cardholder data.
+### Prerequisites
 
-## Run locally
+- **Docker Desktop**, or
+- **Node.js 22** and **PostgreSQL 16**
 
-**With Docker** (simplest): install Docker Desktop, then in the project folder run
+### Option 1: Docker (recommended)
 
 ```bash
 docker compose up --build
-# open http://localhost:8080 (the first start creates the database and demo data)
 ```
 
-`Ctrl+C` stops it; `docker compose down -v` also deletes the database. The start-up log shows a Prisma warning about OpenSSL: it is harmless. If port 8080 is taken on your machine, change `"8080:8080"` in `docker-compose.yml` to, say, `"8090:8080"` and open http://localhost:8090.
+Open http://localhost:8080. The first start creates the database and loads demo data.
 
-**Without Docker** (Node.js 22 and PostgreSQL 16):
+- `Ctrl+C` stops the stack; `docker compose down -v` also deletes the database.
+- A Prisma warning about OpenSSL in the start-up log is harmless.
+- If port 8080 is in use, change `"8080:8080"` in `docker-compose.yml` (for example to `"8090:8080"`).
 
-1. Create the database, for example in pgAdmin's Query Tool or `psql` as the `postgres` user:
+### Option 2: Node.js and PostgreSQL
+
+1. Create the database, for example with `psql` as the `postgres` user:
 
    ```sql
    CREATE USER pci WITH PASSWORD 'pci_dev';
    CREATE DATABASE pci OWNER pci;
    ```
 
-2. In the project folder (one command per line, so they also work in Windows PowerShell):
+2. Install dependencies and create the environment file:
 
    ```bash
    npm install
    cp server/.env.example server/.env    # Windows: copy server\.env.example server\.env
    ```
 
-3. Edit `server/.env`: set `JWT_SECRET` to a long random string, and change `DATABASE_URL` if your database user, password or name differ. The app and the Prisma CLI both read this file.
+3. Edit `server/.env`: set `JWT_SECRET` to a long random string, and update `DATABASE_URL` if your database settings differ.
 
-4. Create the tables, load the demo data, build and start:
+4. Apply migrations, load demo data, build and start:
 
    ```bash
    cd server
@@ -146,37 +211,74 @@ docker compose up --build
    npm start                             # UI and API on http://localhost:8080
    ```
 
-For development with hot reload, run `npm run dev -w server` and `npm run dev -w web` in two terminals and open http://localhost:5173.
+### Development mode
 
-Demo sign-ins (password `DemoPass2026!`, or `DEMO_PASSWORD` if set when seeding):
+Run the API and UI with hot reload in two terminals, then open http://localhost:5173:
+
+```bash
+npm run dev -w server
+npm run dev -w web
+```
+
+### Demo accounts
+
+The seed creates 12 sample merchant organisations with fictional data. The password for every account is `DemoPass2026!` (or `DEMO_PASSWORD` if set when seeding).
 
 | Email | Role |
 |---|---|
-| merchant@barclays.demo | Merchant admin (Barclays) |
-| analyst@barclays.demo | Merchant user (Barclays) |
-| qsa@auditco.demo | Auditor (read only, Barclays) |
-| admin@scopelight.demo | Platform admin (choose a merchant first) |
+| merchant@barclays.demo | Merchant admin |
+| analyst@barclays.demo | Merchant user |
+| qsa@auditco.demo | Auditor (read only) |
+| admin@scopelight.demo | Platform admin (select a merchant first) |
 
-Re-seed from scratch: `cd server && npx tsx prisma/seed.ts --reset`. The seed creates 12 organisations named after Payments & Co's clients (Barclays, Vodafone, Sony Ericsson, Nokia, Motorola, Telefónica, Cisco, Thames Water, Vanquis Bank, Close Brothers, 1&1 Versatel, ABN AMRO), each with `merchant@<key>.demo` and `analyst@<key>.demo` logins (for example `merchant@vodafone.demo`). Everything inside them (people, MIDs, suppliers, banks, findings) is fictional.
+Each organisation has its own `merchant@<key>.demo` and `analyst@<key>.demo` accounts, for example `merchant@vodafone.demo`. To reset the demo data: `cd server && npx tsx prisma/seed.ts --reset`.
 
-## Test
+---
+
+## Testing
 
 ```bash
-npm run build && npm start                 # serves UI + API on :8080
-npm run test:e2e                           # needs Chrome; set CHROME=/path/to/chrome if not /usr/bin/google-chrome
+npm run build && npm start      # serves UI and API on :8080
+npm run test:e2e                # requires Chrome; set CHROME=/path/to/chrome if not /usr/bin/google-chrome
 ```
 
-The smoke test signs in as each role and covers the dashboard, Ctrl+K search, creating, editing and resolving a risk, document upload, comments, the activity timeline, register search, CSV bulk upload, Excel export, bulk and single archive/restore, the audit trail, users, dark mode, auditor read-only access and the platform admin's organisation switch. It saves screenshots to `e2e/screenshots/`.
+The end-to-end suite signs in as each role and covers the dashboard, global search, the risk lifecycle (create, edit, resolve), document upload, comments, the activity timeline, register search, CSV bulk upload, Excel export, archive and restore, the audit trail, user management, dark mode, auditor read-only access and platform admin organisation switching. Screenshots are saved to `e2e/screenshots/`.
 
-The sign-in endpoint allows 20 attempts per IP address every 15 minutes, so running the smoke test many times in a row will start returning "Too many requests" until the window passes or the server restarts.
+> **Note:** sign-in is limited to 20 attempts per IP address every 15 minutes. Running the suite many times in a row returns "Too many requests" until the window passes or the server restarts.
 
-## Deploy to Azure
+---
 
-`deploy/azure-deploy.sh` creates everything and ends by printing the app's address and the demo password. The first run takes about 15–20 minutes. It is safe to run again: it skips what already exists and carries on where an earlier run stopped.
+## Deployment
 
-**Option 1: Azure Cloud Shell, nothing to install.** This builds the image in Azure (ACR Tasks), which needs a pay-as-you-go subscription: free trial, student and other credit-based subscriptions block it. On a free account, upgrade first (portal: Subscriptions > your subscription > Upgrade subscription). You keep the remaining credit and the 12 months of free services.
+Scopelight deploys to Azure with one script, [`deploy/azure-deploy.sh`](deploy/azure-deploy.sh). It provisions all resources and prints the application URL and demo password when it finishes. The first run takes about 15–20 minutes. The script can be run again safely: it skips resources that already exist and resumes where an earlier run stopped.
 
-1. Sign in at https://portal.azure.com, open Cloud Shell (the `>_` button at the top) and choose **Bash**.
+### Provisioned resources
+
+All resources are created in the resource group `rg-scopelight`:
+
+| Resource | Configuration |
+|---|---|
+| Azure Database for PostgreSQL Flexible Server 16 | Burstable B1ms, 32 GB; TLS with certificate verification |
+| Storage account | Private Blob Storage for documents |
+| Azure Container Registry | Basic tier |
+| Azure Container Apps | 0.5 vCPU, 1 GiB, scales to zero |
+
+The database connection string, signing key, storage key and demo password are stored as Container Apps secrets, never in the image. Migrations run on container start.
+
+### Option 1: Local machine with Docker
+
+Works with any Azure subscription. Requires the [Azure CLI](https://aka.ms/installazurecli) and Docker Desktop. On Windows, use Git Bash.
+
+```bash
+az login
+bash deploy/azure-deploy.sh
+```
+
+### Option 2: Azure Cloud Shell
+
+No local tools required. The image is built in Azure (ACR Tasks), which needs a pay-as-you-go subscription; free trial and credit-based subscriptions block it.
+
+1. Open Cloud Shell at https://portal.azure.com and choose **Bash**.
 2. Upload `scopelight-source.zip` (Manage files > Upload), then run:
 
    ```bash
@@ -184,39 +286,57 @@ The sign-in endpoint allows 20 attempts per IP address every 15 minutes, so runn
    bash deploy/azure-deploy.sh
    ```
 
-Cloud Shell closes after 20 minutes without typing and then deletes uploaded files. If that happens mid-run, upload the zip again and run the same commands.
+Cloud Shell times out after 20 minutes without input and removes uploaded files. If that happens, upload the archive again and rerun the same commands.
 
-**Option 2: your computer, with Docker Desktop running.** Works with any subscription, including the free trial, because the image is built on your computer. Install the [Azure CLI](https://aka.ms/installazurecli). On Windows run these in Git Bash (part of [Git for Windows](https://git-scm.com/download/win)); on macOS or Linux use Terminal. In the project folder:
+### Configuration
 
-```bash
-az login
-bash deploy/azure-deploy.sh
-```
+Set options in front of the command, for example `LOCATION=centralus bash deploy/azure-deploy.sh`:
 
-After a code change, `bash deploy/azure-deploy.sh update` builds and rolls out the new version.
+| Variable | Default | Description |
+|---|---|---|
+| `LOCATION` | `eastus` | Azure region. Choose another if your subscription restricts the region |
+| `DEMO_PASSWORD` | Random, printed at the end | Password for the demo accounts |
+| `BUILD` | `local` when Docker is running, otherwise `acr` | Where the container image is built |
 
-Optional settings go in front of the command, for example `LOCATION=centralus bash deploy/azure-deploy.sh`: `LOCATION` (Azure region, default `eastus`), `DEMO_PASSWORD` (default: random, printed at the end) and `BUILD=local|acr` (default: `local` when Docker is running). If Azure says the region is restricted for your subscription, run it again with another `LOCATION`.
+To roll out a code change: `bash deploy/azure-deploy.sh update`.
 
-What it creates, in resource group `rg-scopelight`:
-
-- Azure Database for PostgreSQL Flexible Server 16 (Burstable B1ms, 32 GB). The app connects over TLS and checks the server certificate.
-- A storage account for uploaded documents.
-- A Basic container registry for the image.
-- A Container Apps environment and app (0.5 vCPU, 1 GiB) that scales to zero when idle, so the first request after a quiet spell takes 20–40 seconds.
-
-The database address, sign-in signing key, storage key and demo password are kept as Container Apps secrets, not in the image. Migrations run when the container starts, and the demo merchant is loaded on the first start.
-
-**Cost.** A new Azure account comes with $200 of credit for 30 days. If it moves to pay-as-you-go within those 30 days, the B1ms database (750 hours a month, 32 GB) and 5 GB of blob storage are free for 12 months, and Container Apps' monthly free grant (180,000 vCPU-seconds, 360,000 GiB-seconds, 2 million requests) covers a demo. That leaves the Basic registry at about $5 a month. Without free services, expect roughly $20–25 a month: about $12 for the database server, $4 for its storage and $5 for the registry. Prices vary by region; check the Azure pricing calculator. To stop all charges, delete everything: `az group delete -n rg-scopelight`.
-
-**Useful commands**
+### Operations
 
 ```bash
-az containerapp logs show -g rg-scopelight -n scopelight --follow          # app log
-az containerapp update -g rg-scopelight -n scopelight --min-replicas 1     # before a live demo: no cold start (set back to 0 after)
+az containerapp logs show -g rg-scopelight -n scopelight --follow          # stream application logs
+az containerapp update -g rg-scopelight -n scopelight --min-replicas 1     # keep one instance warm (no cold start)
 az containerapp secret show -g rg-scopelight -n scopelight --secret-name demo-password --query value -o tsv   # demo password
 az containerapp secret show -g rg-scopelight -n scopelight --secret-name db-url --query value -o tsv          # database connection string
+az group delete -n rg-scopelight                                            # remove all resources
 ```
 
-To open the database in pgAdmin, first allow your IP address in the portal (the PostgreSQL server > Networking > Add current client IP address).
+With scale to zero, the first request after an idle period takes 20–40 seconds. To connect a database client such as pgAdmin, first allow your IP address under the PostgreSQL server's **Networking** settings.
 
-For production, also put the secrets in Key Vault, restrict the database to a private network, set `min-replicas 1` to avoid cold starts, and add Microsoft Entra ID sign-in with MFA.
+### Cost
+
+Expect roughly $20–25 a month without free-tier allowances: about $12 for the database server, $4 for database storage and $5 for the container registry. Container Apps usage for light workloads usually falls within Azure's monthly free grant. Prices vary by region; use the [Azure pricing calculator](https://azure.microsoft.com/pricing/calculator/) for an estimate.
+
+### Production hardening
+
+For production environments, additionally:
+
+- store secrets in Azure Key Vault
+- restrict the database to a private network
+- set `--min-replicas 1` to avoid cold starts
+- enable Microsoft Entra ID single sign-on with MFA
+
+---
+
+## Roadmap
+
+| Area | Planned work |
+|---|---|
+| **PCI DSS v4.0.1** | Full requirement catalogue with SAQ mappings, including SPoC and the January 2025 SAQ A revision |
+| **Assessments** | Per-requirement responses (In Place, CCW, N/A, Not in Place) with linked evidence and Excel export for QSAs and acquirers |
+| **Rules engine** | Dashboard scoring driven by a versioned rule file keyed to PCI DSS requirements |
+| **New v4.0.1 records** | Payment page scripts (6.4.3), tamper detection (11.6.1), targeted risk analyses (12.3.1), scope confirmations (12.5.2), penetration and segmentation tests, and supplier responsibility matrices (12.8.5) |
+| **AI** | Evidence reader, smart import, compliance assistant, gap analysis and QSA prep pack, deadline watcher ([details](#ai-assisted-compliance)) |
+| **Notifications** | E-mail reminders, weekly digests and per-user preferences |
+| **Future standards** | Version upgrade path with requirement mapping when PCI SSC publishes the next PCI DSS version |
+
+The full plan, with phases, decisions and risks, is in [docs/implementation-plan.md](docs/implementation-plan.md).

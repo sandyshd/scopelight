@@ -1,0 +1,204 @@
+# Application pipeline: build, push and roll out the Scopelight container (infra/app.bicep).
+# Needs the shared resources from the Infrastructure workflow to exist in the target environment.
+#
+#   pull request  -> typecheck and build only
+#   push to main  -> build the image, deploy to dev, smoke test
+#   manual run    -> deploy to the chosen environment; give image_tag to roll back to an earlier image
+name: Application
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - server/**
+      - web/**
+      - shared/**
+      - package.json
+      - package-lock.json
+      - Dockerfile
+      - .dockerignore
+      - docker-entrypoint.sh
+      - infra/app.bicep
+      - .github/workflows/app.yml
+  push:
+    branches: [main]
+    paths:
+      - server/**
+      - web/**
+      - shared/**
+      - package.json
+      - package-lock.json
+      - Dockerfile
+      - .dockerignore
+      - docker-entrypoint.sh
+      - infra/app.bicep
+      - .github/workflows/app.yml
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        type: choice
+        options: [dev, prod]
+        default: dev
+      image_tag:
+        description: Existing image tag (git SHA) to deploy instead of building. Use to roll back.
+        type: string
+        required: false
+
+permissions:
+  id-token: write # OIDC sign-in to Azure, no stored credentials
+  contents: read
+
+concurrency:
+  group: app-${{ github.event_name == 'pull_request' && github.ref || inputs.environment || 'dev' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  APP_NAME: ${{ vars.APP_NAME || 'scopelight' }}
+
+jobs:
+  build:
+    name: Typecheck and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Generate Prisma client
+        working-directory: server
+        run: npx prisma generate
+      - name: Typecheck server
+        run: npm run typecheck -w server
+      - name: Build web and server
+        run: npm run build
+
+  deploy:
+    name: Deploy (${{ inputs.environment || 'dev' }})
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ inputs.environment || 'dev' }}
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      ENVIRONMENT_NAME: ${{ inputs.environment || 'dev' }}
+      RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      IMAGE_TAG: ${{ inputs.image_tag || github.sha }}
+      REBUILD: ${{ !inputs.image_tag }} # true unless rolling back to an existing image
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Read infrastructure outputs
+        id: infra
+        run: |
+          if ! az deployment group show -g "$RESOURCE_GROUP" -n "$APP_NAME-infra" \
+                 --query properties.outputs -o json > infra-outputs.json 2> err.txt; then
+            cat err.txt
+            echo "::error::No infrastructure deployment '$APP_NAME-infra' in resource group '$RESOURCE_GROUP'. Run the Infrastructure workflow for '$ENVIRONMENT_NAME' first."
+            exit 1
+          fi
+          echo "registry=$(jq -r .registryName.value infra-outputs.json)" >> "$GITHUB_OUTPUT"
+          echo "login_server=$(jq -r .registryLoginServer.value infra-outputs.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Sign in to the container registry
+        run: az acr login --name "${{ steps.infra.outputs.registry }}"
+
+      - name: Check the requested image exists
+        if: env.REBUILD != 'true'
+        run: |
+          az acr manifest show-metadata --registry "${{ steps.infra.outputs.registry }}" \
+            --name "$APP_NAME:$IMAGE_TAG" -o none \
+            || { echo "::error::Image $APP_NAME:$IMAGE_TAG is not in the registry"; exit 1; }
+
+      - uses: docker/setup-buildx-action@v3
+        if: env.REBUILD == 'true'
+
+      - name: Build and push image
+        if: env.REBUILD == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.infra.outputs.login_server }}/${{ env.APP_NAME }}:${{ env.IMAGE_TAG }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: false
+
+      - name: Deploy container app
+        id: deploy
+        env:
+          SEED_DEMO: ${{ vars.SEED_DEMO || 'false' }}
+          MIN_REPLICAS: ${{ vars.MIN_REPLICAS || '0' }}
+          MAX_REPLICAS: ${{ vars.MAX_REPLICAS || '1' }}
+        run: |
+          IMAGE="${{ steps.infra.outputs.login_server }}/$APP_NAME:$IMAGE_TAG"
+          # Parameters as a typed JSON file (booleans and numbers stay booleans and numbers)
+          jq --arg image "$IMAGE" --arg seed "$SEED_DEMO" --arg min "$MIN_REPLICAS" --arg max "$MAX_REPLICAS" '{
+            "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+            contentVersion: "1.0.0.0",
+            parameters: {
+              containerAppName:           { value: .containerAppName.value },
+              containerAppsEnvironmentId: { value: .containerAppsEnvironmentId.value },
+              identityId:                 { value: .identityId.value },
+              registryLoginServer:        { value: .registryLoginServer.value },
+              keyVaultUri:                { value: .keyVaultUri.value },
+              hasDemoPassword:            { value: .hasDemoPassword.value },
+              documentsContainer:         { value: .documentsContainer.value },
+              image:                      { value: $image },
+              seedDemo:                   { value: ($seed == "true") },
+              minReplicas:                { value: ($min | tonumber) },
+              maxReplicas:                { value: ($max | tonumber) }
+            }
+          }' infra-outputs.json > app.parameters.json
+
+          az deployment group create \
+            --name "$APP_NAME-app" \
+            --resource-group "$RESOURCE_GROUP" \
+            --template-file infra/app.bicep \
+            --parameters @app.parameters.json \
+            --query properties.outputs -o json > app-outputs.json
+          echo "url=$(jq -r .url.value app-outputs.json)" >> "$GITHUB_OUTPUT"
+          echo "revision=$(jq -r .latestRevision.value app-outputs.json)" >> "$GITHUB_OUTPUT"
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          # The app may be scaled to zero and runs migrations on start: allow a few minutes.
+          for i in $(seq 1 30); do
+            body=$(curl -fsS --max-time 30 "$URL/api/health" 2>/dev/null || true)
+            if echo "$body" | jq -e '.ok == true' > /dev/null 2>&1; then
+              echo "Healthy after attempt $i: $body"
+              exit 0
+            fi
+            echo "Attempt $i: not healthy yet"; sleep 10
+          done
+          echo "::error::$URL/api/health did not report healthy. Logs: az containerapp logs show -g $RESOURCE_GROUP -n $APP_NAME-$ENVIRONMENT_NAME --type console"
+          exit 1
+
+      - name: Summary
+        if: success()
+        run: |
+          {
+            echo "### Deployed to \`$ENVIRONMENT_NAME\`"
+            echo
+            echo "- URL: ${{ steps.deploy.outputs.url }}"
+            echo "- Image: \`${{ steps.deploy.outputs.image }}\`"
+            echo "- Revision: \`${{ steps.deploy.outputs.revision }}\`"
+            echo
+            echo "Roll back: run this workflow manually with \`image_tag\` set to an earlier commit SHA."
+          } >> "$GITHUB_STEP_SUMMARY"

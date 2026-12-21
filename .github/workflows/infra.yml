@@ -1,0 +1,144 @@
+# Infrastructure pipeline: Azure resources shared by every release (infra/main.bicep).
+#
+#   pull request  -> lint + what-if against dev (shows what would change, deploys nothing)
+#   push to main  -> deploy to dev
+#   manual run    -> deploy to the chosen environment (protect prod with required reviewers)
+#
+# One-time setup per environment: bash deploy/github-setup.sh <env>   (see README "Deployment")
+name: Infrastructure
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - infra/main.bicep
+      - infra/main.bicepparam
+      - .github/workflows/infra.yml
+  push:
+    branches: [main]
+    paths:
+      - infra/main.bicep
+      - infra/main.bicepparam
+      - .github/workflows/infra.yml
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        type: choice
+        options: [dev, prod]
+        default: dev
+
+permissions:
+  id-token: write # OIDC sign-in to Azure, no stored credentials
+  contents: read
+
+concurrency:
+  group: infra-${{ inputs.environment || 'dev' }}
+  cancel-in-progress: false # never cancel a deployment half-way
+
+env:
+  APP_NAME: ${{ vars.APP_NAME || 'scopelight' }}
+
+jobs:
+  lint:
+    name: Lint Bicep
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build templates (fails on errors)
+        run: |
+          az bicep install
+          az bicep build --file infra/main.bicep --stdout > /dev/null
+          az bicep build --file infra/app.bicep --stdout > /dev/null
+
+  what-if:
+    name: What-if (dev)
+    if: github.event_name == 'pull_request'
+    needs: lint
+    runs-on: ubuntu-latest
+    environment: dev
+    env:
+      ENVIRONMENT_NAME: dev
+      POSTGRES_ADMIN_PASSWORD: ${{ secrets.POSTGRES_ADMIN_PASSWORD }}
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
+      DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+      POSTGRES_SKU: ${{ vars.POSTGRES_SKU || 'Standard_B1ms' }}
+      POSTGRES_TIER: ${{ vars.POSTGRES_TIER || 'Burstable' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: What-if
+        run: |
+          set -o pipefail
+          az deployment group what-if \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --template-file infra/main.bicep \
+            --parameters infra/main.bicepparam \
+            | sed 's/\x1b\[[0-9;]*m//g' | tee whatif.txt
+          { echo '### Infrastructure what-if (dev)'; echo '```'; cat whatif.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Deploy (${{ inputs.environment || 'dev' }})
+    if: github.event_name != 'pull_request'
+    needs: lint
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment || 'dev' }}
+    env:
+      ENVIRONMENT_NAME: ${{ inputs.environment || 'dev' }}
+      RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      POSTGRES_ADMIN_PASSWORD: ${{ secrets.POSTGRES_ADMIN_PASSWORD }}
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
+      DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+      POSTGRES_SKU: ${{ vars.POSTGRES_SKU || 'Standard_B1ms' }}
+      POSTGRES_TIER: ${{ vars.POSTGRES_TIER || 'Burstable' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check configuration
+        run: |
+          missing=""
+          for v in RESOURCE_GROUP POSTGRES_ADMIN_PASSWORD JWT_SECRET; do
+            [ -n "${!v}" ] || missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing in GitHub environment '$ENVIRONMENT_NAME':$missing. Run deploy/github-setup.sh $ENVIRONMENT_NAME"
+            exit 1
+          fi
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: What-if
+        run: |
+          az deployment group what-if \
+            --resource-group "$RESOURCE_GROUP" \
+            --template-file infra/main.bicep \
+            --parameters infra/main.bicepparam
+
+      - name: Deploy
+        id: deploy
+        run: |
+          # Fixed deployment name: the application pipeline reads this deployment's outputs.
+          az deployment group create \
+            --name "$APP_NAME-infra" \
+            --resource-group "$RESOURCE_GROUP" \
+            --template-file infra/main.bicep \
+            --parameters infra/main.bicepparam \
+            --mode Incremental \
+            --query properties.outputs -o json > outputs.json
+          {
+            echo "### Infrastructure deployed to \`$ENVIRONMENT_NAME\`"
+            echo
+            echo "| Output | Value |"
+            echo "| --- | --- |"
+            jq -r 'to_entries[] | "| \(.key) | `\(.value.value)` |"' outputs.json
+            echo
+            echo "Next: run the **Application** workflow for \`$ENVIRONMENT_NAME\` to build and roll out the app."
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -134,7 +134,9 @@ The design system lives in [`web/src/theme.ts`](web/src/theme.ts) and [`web/src/
 web/       React application (dashboard, registers, record forms and detail, bulk upload, users, audit log)
 server/    Express API, Prisma schema and migrations, seed data
 shared/    Register metadata shared by API and UI
-deploy/    Azure deployment script
+infra/     Bicep templates: shared Azure resources (main.bicep) and the Container App (app.bicep)
+deploy/    GitHub Actions setup script and the standalone Azure deployment script
+.github/   GitHub Actions workflows: Infrastructure and Application
 e2e/       Browser end-to-end smoke test
 docs/      Design and implementation plans
 ```
@@ -250,9 +252,88 @@ The end-to-end suite signs in as each role and covers the dashboard, global sear
 
 ## Deployment
 
-Scopelight deploys to Azure with one script, [`deploy/azure-deploy.sh`](deploy/azure-deploy.sh). It provisions all resources and prints the application URL and demo password when it finishes. The first run takes about 15–20 minutes. The script can be run again safely: it skips resources that already exist and resumes where an earlier run stopped.
+Scopelight deploys to Azure in one of two ways:
 
-### Provisioned resources
+- **GitHub Actions** (recommended): two pipelines, one for infrastructure and one for the application, with dev and prod environments. See below.
+- **Deployment script**: a single command from your machine, suited to a quick trial. See [Deployment script](#deployment-script).
+
+Each approach names its resources differently. Use only one per resource group.
+
+### GitHub Actions
+
+| Workflow | File | Deploys | Runs on |
+|---|---|---|---|
+| **Infrastructure** | [`.github/workflows/infra.yml`](.github/workflows/infra.yml) | [`infra/main.bicep`](infra/main.bicep): Log Analytics, Container Apps environment, Container Registry, PostgreSQL Flexible Server, Storage account, Key Vault, managed identity | Push to `main` touching `infra/main.*` (to dev); pull requests (what-if only); manual run (dev or prod) |
+| **Application** | [`.github/workflows/app.yml`](.github/workflows/app.yml) | Typechecks and builds the code, builds the image, pushes it to the registry and deploys [`infra/app.bicep`](infra/app.bicep) (the Container App), then smoke-tests `/api/health` | Push to `main` touching app code (to dev); pull requests (build only); manual run (dev or prod, optional rollback) |
+
+The application pipeline reads the names it needs from the outputs of the latest infrastructure deployment (`scopelight-infra` in the resource group). Neither pipeline stores Azure credentials. GitHub signs in to Azure with OIDC (workload identity federation), and the app reads its secrets from Key Vault through its managed identity. Images are pulled from the registry the same way; the registry admin user is disabled.
+
+#### One-time setup
+
+Requirements: the [Azure CLI](https://aka.ms/installazurecli), the [GitHub CLI](https://cli.github.com) and permission to create Entra app registrations and role assignments in the subscription. On Windows, use Git Bash.
+
+```bash
+az login
+gh auth login
+bash deploy/github-setup.sh dev        # and later: bash deploy/github-setup.sh prod
+```
+
+For each environment, [`deploy/github-setup.sh`](deploy/github-setup.sh):
+
+1. creates the resource group `rg-scopelight-<env>` and registers the Azure resource providers
+2. creates the Entra app registration `github-scopelight-<env>` with a federated credential for this repository's `<env>` GitHub environment
+3. grants that identity **Contributor** on the resource group, plus **Role Based Access Control Administrator** restricted to granting AcrPull and Key Vault Secrets User
+4. creates the GitHub environment and fills in its variables and secrets (generated randomly, never displayed, except the demo password, which is shown once)
+5. for `prod`, adds you as a required reviewer, so every prod deployment waits for approval
+
+Options go in front of the command, for example `LOCATION=centralus bash deploy/github-setup.sh dev`: `LOCATION` (default `eastus`), `RG`, `APP` and `SEED_DEMO` (default `true`). The script can be run again safely: existing secrets are kept.
+
+#### First deployment
+
+1. Push the workflows to `main`, or open **Actions > Infrastructure > Run workflow** and choose the environment. The first run takes about 10–15 minutes, mostly creating the database server.
+2. Then run **Actions > Application > Run workflow** for the same environment. The run summary shows the app URL.
+
+After that, pushes to `main` deploy to dev automatically. To deploy to prod, run either workflow manually and choose `prod`.
+
+#### GitHub environment settings
+
+Set these in **Settings > Environments > _env_**. The setup script fills them in.
+
+| Name | Kind | Description |
+|---|---|---|
+| `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` | Variable | Identity GitHub signs in as |
+| `AZURE_RESOURCE_GROUP` | Variable | Target resource group |
+| `APP_NAME` | Variable | Resource name prefix (default `scopelight`) |
+| `SEED_DEMO` | Variable | `true` loads the demo organisations when the database has no users |
+| `MIN_REPLICAS`, `MAX_REPLICAS` | Variable | Optional; default `0` and `1`. Set `MIN_REPLICAS` to `1` to avoid cold starts |
+| `POSTGRES_SKU`, `POSTGRES_TIER` | Variable | Optional; default `Standard_B1ms` and `Burstable` |
+| `POSTGRES_ADMIN_PASSWORD` | Secret | Database administrator password |
+| `JWT_SECRET` | Secret | Session signing key. Changing it signs everyone out |
+| `DEMO_PASSWORD` | Secret | Optional password for the demo accounts |
+
+Secrets go from GitHub into Key Vault when the infrastructure pipeline runs. After changing one, run **Infrastructure** and then **Application** so the app picks up the new value.
+
+#### Rolling back
+
+Run **Application** manually with `image_tag` set to the commit SHA of an earlier release. The pipeline skips the build and deploys that image from the registry.
+
+#### Differences between dev and prod
+
+`infra/main.bicep` switches on `environmentName`:
+
+| Setting | dev | prod |
+|---|---|---|
+| Database backup retention | 7 days | 35 days |
+| Storage redundancy | LRS | ZRS |
+| Key Vault soft delete | 7 days | 90 days, with purge protection |
+
+Key Vault names are global and remain reserved while soft-deleted. If you delete a resource group and deploy it again, first recover or purge the old vault (`az keyvault list-deleted`).
+
+### Deployment script
+
+[`deploy/azure-deploy.sh`](deploy/azure-deploy.sh) provisions all resources from your machine and prints the application URL and demo password when it finishes. The first run takes about 15–20 minutes. The script can be run again safely: it skips resources that already exist and resumes where an earlier run stopped.
+
+#### Provisioned resources
 
 All resources are created in the resource group `rg-scopelight`:
 
@@ -265,7 +346,7 @@ All resources are created in the resource group `rg-scopelight`:
 
 The database connection string, signing key, storage key and demo password are stored as Container Apps secrets, never in the image. Migrations run on container start.
 
-### Option 1: Local machine with Docker
+#### Option 1: Local machine with Docker
 
 Works with any Azure subscription. Requires the [Azure CLI](https://aka.ms/installazurecli) and Docker Desktop. On Windows, use Git Bash.
 
@@ -274,7 +355,7 @@ az login
 bash deploy/azure-deploy.sh
 ```
 
-### Option 2: Azure Cloud Shell
+#### Option 2: Azure Cloud Shell
 
 No local tools required. The image is built in Azure (ACR Tasks), which needs a pay-as-you-go subscription; free trial and credit-based subscriptions block it.
 
@@ -288,7 +369,7 @@ No local tools required. The image is built in Azure (ACR Tasks), which needs a 
 
 Cloud Shell times out after 20 minutes without input and removes uploaded files. If that happens, upload the archive again and rerun the same commands.
 
-### Configuration
+#### Configuration
 
 Set options in front of the command, for example `LOCATION=centralus bash deploy/azure-deploy.sh`:
 
@@ -300,7 +381,7 @@ Set options in front of the command, for example `LOCATION=centralus bash deploy
 
 To roll out a code change: `bash deploy/azure-deploy.sh update`.
 
-### Operations
+#### Operations
 
 ```bash
 az containerapp logs show -g rg-scopelight -n scopelight --follow          # stream application logs
@@ -320,7 +401,7 @@ Expect roughly $20–25 a month without free-tier allowances: about $12 for the 
 
 For production environments, additionally:
 
-- store secrets in Azure Key Vault
+- store secrets in Azure Key Vault (the GitHub Actions deployment already does)
 - restrict the database to a private network
 - set `--min-replicas 1` to avoid cold starts
 - enable Microsoft Entra ID single sign-on with MFA

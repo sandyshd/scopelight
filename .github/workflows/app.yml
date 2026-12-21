@@ -1,7 +1,7 @@
 # Application pipeline: build, push and roll out the Scopelight container (infra/app.bicep).
 # Needs the shared resources from the Infrastructure workflow to exist in the target environment.
 #
-#   pull request  -> typecheck and build only
+#   pull request  -> typecheck, unit tests and build only
 #   push to main  -> build the image, deploy to dev, smoke test
 #   manual run    -> deploy to the chosen environment; give image_tag to roll back to an earlier image
 name: Application
@@ -58,7 +58,7 @@ env:
 
 jobs:
   build:
-    name: Typecheck and build
+    name: Typecheck, test and build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -72,6 +72,10 @@ jobs:
         run: npx prisma generate
       - name: Typecheck server
         run: npm run typecheck -w server
+      - name: Typecheck web
+        run: npm run typecheck -w web
+      - name: Unit tests
+        run: npm test
       - name: Build web and server
         run: npm run build
 

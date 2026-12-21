@@ -1,0 +1,144 @@
+# Reset demo data: delete everything in the dev database and load the demo organisations again
+# (server/prisma/seed.ts --reset). Every organisation, user, record and audit entry is deleted; the
+# PCI DSS requirement list stays. Uploaded evidence files stay in blob storage but are no longer linked.
+#
+# Manual only: Actions > Reset demo data > Run workflow, then type RESET to confirm.
+# dev only on purpose: prod should never lose its data to a button press.
+#
+# The runner connects to the database directly: the step below lets its IP address through the
+# server's firewall for the length of the run and always removes the rule afterwards.
+name: Reset demo data
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type RESET to delete all data in the dev database and load the demo data again
+        type: string
+        required: true
+
+permissions:
+  id-token: write # OIDC sign-in to Azure, no stored credentials
+  contents: read
+
+concurrency:
+  group: reset-demo-dev
+  cancel-in-progress: false
+
+env:
+  APP_NAME: ${{ vars.APP_NAME || 'scopelight' }}
+
+jobs:
+  reset:
+    name: Reset demo data (dev)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: dev
+    env:
+      RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      AZURE_CORE_COLLECT_TELEMETRY: "false"
+    steps:
+      - name: Check the confirmation and configuration
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          POSTGRES_ADMIN_PASSWORD: ${{ secrets.POSTGRES_ADMIN_PASSWORD }}
+        run: |
+          if [ "$CONFIRM" != "RESET" ]; then
+            echo "::error::Nothing was changed. Type RESET in the confirm box to reset the dev demo data."
+            exit 1
+          fi
+          missing=""
+          for v in RESOURCE_GROUP POSTGRES_ADMIN_PASSWORD; do
+            [ -n "${!v}" ] || missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing in GitHub environment 'dev':$missing. Run deploy/github-setup.sh dev"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --ignore-scripts
+
+      - name: Generate Prisma client
+        working-directory: server
+        run: npx prisma generate
+
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Find the database server
+        id: db
+        run: |
+          if ! server=$(az deployment group show -g "$RESOURCE_GROUP" -n "$APP_NAME-infra" \
+                          --query properties.outputs.postgresServerName.value -o tsv 2> err.txt) || [ -z "$server" ]; then
+            cat err.txt
+            echo "::error::Could not read the database server from deployment '$APP_NAME-infra' in resource group '$RESOURCE_GROUP'. Run the Infrastructure workflow for dev first."
+            exit 1
+          fi
+          {
+            echo "server=$server"
+            echo "host=$(az postgres flexible-server show -g "$RESOURCE_GROUP" -n "$server" --query fullyQualifiedDomainName -o tsv)"
+            echo "login=$(az postgres flexible-server show -g "$RESOURCE_GROUP" -n "$server" --query administratorLogin -o tsv)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Let this runner through the database firewall
+        id: firewall
+        env:
+          SERVER: ${{ steps.db.outputs.server }}
+        run: |
+          ip=$(curl -fsS --retry 3 --max-time 10 https://api.ipify.org)
+          if ! [[ "$ip" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Could not find this runner's public IPv4 address (got '$ip')."
+            exit 1
+          fi
+          rule="github-reset-$GITHUB_RUN_ID"
+          # Record the rule before creating it, so the clean-up step runs even if creation fails halfway.
+          echo "rule=$rule" >> "$GITHUB_OUTPUT"
+          az postgres flexible-server firewall-rule create -g "$RESOURCE_GROUP" --server-name "$SERVER" \
+            --name "$rule" --start-ip-address "$ip" --end-ip-address "$ip" -o none
+          echo "Allowed $ip until the end of this run."
+
+      - name: Delete and reload the demo data
+        working-directory: server
+        env:
+          DB_HOST: ${{ steps.db.outputs.host }}
+          DB_LOGIN: ${{ steps.db.outputs.login }}
+          POSTGRES_ADMIN_PASSWORD: ${{ secrets.POSTGRES_ADMIN_PASSWORD }} # only the steps that need secrets get them
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+          JWT_SECRET: not-used-by-the-seed # the shared config module requires it
+        run: |
+          # Same URL as the database-url secret in infra/main.bicep (database "pci", TLS verified).
+          password=$(node -e 'process.stdout.write(encodeURIComponent(process.env.POSTGRES_ADMIN_PASSWORD).replace(/[!*()\x27]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase()))')
+          echo "::add-mask::$password"
+          export DATABASE_URL="postgresql://$DB_LOGIN:$password@$DB_HOST:5432/pci?sslmode=verify-full"
+          npx tsx prisma/seed.ts --reset
+
+      - name: Remove the firewall rule
+        if: always() && steps.firewall.outputs.rule != ''
+        env:
+          SERVER: ${{ steps.db.outputs.server }}
+          RULE: ${{ steps.firewall.outputs.rule }}
+        run: |
+          az postgres flexible-server firewall-rule delete -g "$RESOURCE_GROUP" --server-name "$SERVER" \
+            --name "$RULE" --yes -o none 2> err.txt \
+            || { cat err.txt; grep -qiE "not ?found" err.txt || exit 1; }
+          echo "Firewall rule $RULE is gone."
+
+      - name: Summary
+        if: success()
+        run: |
+          {
+            echo "### Demo data reloaded in dev"
+            echo
+            echo "Sign in with any demo account on the sign-in page and the demo password (the \`DEMO_PASSWORD\` secret, or \`DemoPass2026!\` if it is not set)."
+            echo "Anyone signed in before the reset has to sign in again."
+          } >> "$GITHUB_STEP_SUMMARY"

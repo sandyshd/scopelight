@@ -308,6 +308,7 @@ Set these in **Settings > Environments > _env_**. The setup script fills them in
 | `MIN_REPLICAS`, `MAX_REPLICAS` | Variable | Optional; default `0` and `1`. Set `MIN_REPLICAS` to `1` to avoid cold starts |
 | `POSTGRES_SKU`, `POSTGRES_TIER` | Variable | Optional; default `Standard_B1ms` and `Burstable` |
 | `POSTGRES_LOCATION` | Variable | Optional region for the database server only, for subscriptions that may not create PostgreSQL servers in the main region (Azure reports "Provisioning is restricted in this region"). Default: the resource group's region |
+| `POSTGRES_ZONE` | Variable | Optional availability zone for the database server, for example `1`. Set it if Azure reports `SkuNotAvailable`: some regions offer a size only in some zones (`az postgres flexible-server list-skus -l <region>` lists them) |
 | `POSTGRES_ADMIN_PASSWORD` | Secret | Database administrator password |
 | `JWT_SECRET` | Secret | Session signing key. Changing it signs everyone out |
 | `DEMO_PASSWORD` | Secret | Optional password for the demo accounts |

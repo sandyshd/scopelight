@@ -25,6 +25,9 @@ param location string = resourceGroup().location
 @description('Region for the PostgreSQL server, when it must differ from location (some subscriptions may not create PostgreSQL servers in every region). Empty: same as location.')
 param postgresLocation string = ''
 
+@description('Availability zone for the PostgreSQL server, for example 1. Empty: Azure chooses. Pin one when a region offers the SKU only in some zones.')
+param postgresAvailabilityZone string = ''
+
 @description('PostgreSQL administrator login.')
 param postgresAdminLogin string = 'pciadmin'
 
@@ -132,6 +135,7 @@ resource postgres 'Microsoft.DBforPostgreSQL/flexibleServers@2024-08-01' = {
   }
   properties: {
     version: '16'
+    availabilityZone: empty(postgresAvailabilityZone) ? null : postgresAvailabilityZone
     administratorLogin: postgresAdminLogin
     administratorLoginPassword: postgresAdminPassword
     authConfig: {

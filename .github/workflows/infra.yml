@@ -65,6 +65,7 @@ jobs:
       POSTGRES_SKU: ${{ vars.POSTGRES_SKU || 'Standard_B1ms' }}
       POSTGRES_TIER: ${{ vars.POSTGRES_TIER || 'Burstable' }}
       POSTGRES_LOCATION: ${{ vars.POSTGRES_LOCATION }}
+      POSTGRES_ZONE: ${{ vars.POSTGRES_ZONE }}
     steps:
       - uses: actions/checkout@v7
       - uses: azure/login@v3
@@ -97,6 +98,7 @@ jobs:
       POSTGRES_SKU: ${{ vars.POSTGRES_SKU || 'Standard_B1ms' }}
       POSTGRES_TIER: ${{ vars.POSTGRES_TIER || 'Burstable' }}
       POSTGRES_LOCATION: ${{ vars.POSTGRES_LOCATION }}
+      POSTGRES_ZONE: ${{ vars.POSTGRES_ZONE }}
     steps:
       - uses: actions/checkout@v7
 

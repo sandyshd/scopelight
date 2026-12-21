@@ -49,9 +49,9 @@ async function signIn(email, { shot } = {}) {
   return p;
 }
 
-/** Pick an option in a Mantine Select or MultiSelect by its label. */
-async function choose(p, label, option) {
-  await field(p, label).click();
+/** Pick an option in a Mantine Select or MultiSelect by its label. `within` narrows the field to a dialog or drawer. */
+async function choose(p, label, option, within = p) {
+  await field(within, label).click();
   await p.getByRole("option", { name: option, exact: true }).click();
 }
 
@@ -64,6 +64,9 @@ await step("dashboard loads with 12 areas", async () => {
   if (n !== 12) throw new Error(`expected 12 areas, got ${n}`);
   await p.waitForTimeout(400);
   await shot(p, "dashboard.png", true);
+});
+await step("dashboard shows assessment progress", async () => {
+  await p.waitForSelector(".assessment-card >> text=SAQ B-IP");
 });
 await step("global search finds records (Ctrl+K)", async () => {
   await p.keyboard.press("Control+k");
@@ -170,6 +173,63 @@ await step("archive and restore a record", async () => {
   await p.waitForSelector("text=Policy restored.");
   await p.getByRole("link", { name: "Edit" }).waitFor();
 });
+await step("a policy lists the PCI DSS requirements it covers", async () => {
+  await p.goto(BASE + "/r/policies");
+  await p.click("table tbody tr a:has-text('Information security policy')");
+  await p.waitForSelector("dd >> text=12.1.1");
+});
+const saqName = `E2E SAQ A ${stamp}`;
+await step("start an SAQ A assessment for the online channel", async () => {
+  await p.click("nav >> text=Assessments");
+  await p.waitForSelector("table >> text=SAQ B-IP");
+  await p.click("button:has-text('Start assessment')");
+  const dialog = p.getByRole("dialog");
+  await choose(p, "SAQ type", "SAQ A · 1 channel", dialog);
+  await dialog.getByRole("textbox", { name: "Name" }).fill(saqName);
+  await dialog.getByRole("button", { name: "Start assessment" }).click();
+  await p.waitForSelector(`h1:has-text("${saqName}")`);
+  await p.waitForSelector("text=0 of 27 requirements answered");
+});
+await step("Not Applicable needs an explanation; evidence can be linked", async () => {
+  await p.click("table tbody tr:has-text('9.4.1')");
+  const drawer = p.getByRole("dialog");
+  await drawer.getByRole("radio", { name: /^Not Applicable/ }).click();
+  await drawer.getByRole("button", { name: "Save", exact: true }).click();
+  await drawer.getByText("needs an explanation").waitFor();
+  await drawer.getByRole("textbox", { name: /Why it does not apply/ }).fill("No media with card data is kept");
+  await drawer.getByRole("button", { name: "Save", exact: true }).click();
+  await p.waitForSelector("text=9.4.1 saved.");
+  await choose(p, "Choose a record", "Access control policy", drawer);
+  await drawer.getByRole("button", { name: "Add evidence" }).click();
+  await drawer.getByRole("link", { name: "Access control policy" }).waitFor();
+  await shot(p, "assessment-response.png");
+});
+await step("answer every requirement, complete the SAQ and export it", async () => {
+  const drawer = p.getByRole("dialog");
+  await p.keyboard.press("Escape");
+  await p.click("table tbody tr >> nth=0");
+  for (let i = 0; i < 27; i++) {
+    const title = await drawer.locator(".mantine-Drawer-title").innerText();
+    const answer = drawer.getByRole("radiogroup", { name: "Response" });
+    if ((await answer.getByRole("radio", { checked: true }).count()) === 0) await answer.getByRole("radio", { name: /^In Place\s*Tested/ }).click();
+    const next = drawer.getByRole("button", { name: "Save and next" });
+    if (!(await next.count())) {
+      await drawer.getByRole("button", { name: "Save", exact: true }).click();
+      break;
+    }
+    await next.click();
+    await p.waitForFunction((t) => document.querySelector(".mantine-Drawer-title")?.textContent !== t, title);
+  }
+  await p.waitForSelector("text=27 of 27 requirements answered");
+  await p.keyboard.press("Escape");
+  await p.click("button:has-text('Mark as completed')");
+  await p.getByRole("dialog").getByRole("button", { name: "Mark as completed" }).click();
+  await p.waitForSelector("text=Assessment completed.");
+  const [dl] = await Promise.all([p.waitForEvent("download"), p.click("button:has-text('Export to Excel')")]);
+  if ((await dl.suggestedFilename()) !== `E2E-SAQ-A-${stamp}.xlsx`) throw new Error(`unexpected file ${await dl.suggestedFilename()}`);
+  await p.waitForTimeout(300);
+  await shot(p, "assessment.png", true);
+});
 await step("audit trail shows the changes", async () => {
   await p.click("nav >> text=Audit trail");
   await p.waitForSelector("td >> text=Import");
@@ -197,6 +257,15 @@ await step("auditor sees dashboard but cannot add", async () => {
   await q.waitForSelector("table tbody tr a");
   if (await q.locator("text=Add asset").count()) throw new Error("auditor can add");
   if (await q.getByLabel("Select all rows on this page").count()) throw new Error("auditor can select rows");
+});
+
+await step("auditor can read an assessment but not answer it", async () => {
+  await q.click("nav >> text=Assessments");
+  if (await q.locator("text=Start assessment").count()) throw new Error("auditor can start an assessment");
+  await q.click("table >> a:has-text('SAQ B-IP')");
+  await q.click("table tbody tr >> nth=0");
+  await q.getByText("Your role can view this assessment but not change it.").waitFor();
+  if (await q.getByRole("button", { name: "Save and next" }).count()) throw new Error("auditor can answer");
 });
 
 // Platform admin chooses an organisation

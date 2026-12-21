@@ -194,7 +194,9 @@ describe("shared-data links in queries and responses", () => {
     assert.deepEqual(include.requirement, { select: { id: true, number: true } });
     assert.deepEqual(include.locations, { select: { id: true, name: true }, where: { archived: false } });
     assert.deepEqual(include.requirements, { select: { id: true, number: true } });
-    assert.deepEqual(includeFor(widget, false).requirements, { select: { id: true } });
+    // Lists count register links, but show shared data by title
+    assert.deepEqual(includeFor(widget, false).locations, { select: { id: true } });
+    assert.deepEqual(includeFor(widget, false).requirements, { select: { id: true, number: true } });
   });
 
   test("toDto turns links into ids and titles", () => {

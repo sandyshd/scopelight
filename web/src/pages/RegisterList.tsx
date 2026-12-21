@@ -154,7 +154,7 @@ export default function RegisterList() {
   const exportXlsx = () => api.download(`/api/import/${entity.key}/export`, `${entity.key}.xlsx`).catch(notify.error);
 
   const sortHeader = (f: FieldDef) => {
-    const sortable = f.type !== "ref" && f.type !== "multiref";
+    const sortable = !["ref", "multiref", "sharedref", "sharedmultiref"].includes(f.type);
     const active = sort === f.name;
     if (!sortable) return f.label;
     const SortIcon = active ? (dir === "asc" ? IconChevronUp : IconChevronDown) : IconSelector;

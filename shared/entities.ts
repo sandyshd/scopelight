@@ -223,7 +223,7 @@ export const ENTITIES: EntityDef[] = [
     legacy: "PolicyRegister.aspx, PolicyRegistration.aspx, PolicyDetails.aspx",
     fields: [
       { name: "name", label: "Policy", type: "text", required: yes, list: yes, section: "Policy" },
-      { name: "pciRequirement", label: "PCI DSS requirement", type: "text", list: yes, help: "e.g. 12.1", section: "Policy" },
+      { name: "requirements", label: "PCI DSS requirements", type: "sharedmultiref", ref: "requirements", list: yes, help: "The requirements this policy covers", section: "Policy" },
       { name: "version", label: "Version", type: "text", list: yes, section: "Policy" },
       { name: "owner", label: "Owner", type: "text", list: yes, section: "Policy" },
       { name: "status", label: "Status", type: "select", options: ["Draft", "Approved", "Retired"], list: yes, default: "Draft", section: "Review cycle" },
@@ -344,3 +344,45 @@ export const SHARED_DATA: SharedDef[] = [
 ];
 
 export const SHARED_BY_KEY: Record<string, SharedDef> = Object.fromEntries(SHARED_DATA.map((s) => [s.key, s]));
+
+// ---------------- Assessments ----------------
+
+/** What an assessment validates against: one SAQ, or a Report on Compliance (ROC). */
+export const ASSESSMENT_TYPES = [...SAQ_TYPES, "ROC"];
+export const ASSESSMENT_STATUSES = ["In progress", "Completed"];
+
+export const RESPONSE_STATUSES = ["In Place", "In Place with CCW", "Not Applicable", "Not Tested", "Not in Place"] as const;
+export type ResponseStatus = (typeof RESPONSE_STATUSES)[number];
+
+/**
+ * The answers an assessment type allows. Only the two SAQ D questionnaires and a ROC
+ * allow Not Tested: every other v4.0.1 SAQ says all its requirements must be tested.
+ */
+export const responseStatusesFor = (type: string): ResponseStatus[] =>
+  RESPONSE_STATUSES.filter((s) => s !== "Not Tested" || type === "ROC" || type.startsWith("D-"));
+
+/** Answers that need a written explanation, and the SAQ appendix the explanation goes in. */
+export const EXPLANATION_FOR: Partial<Record<ResponseStatus, string>> = {
+  "In Place with CCW": "Appendix B: compensating controls worksheet",
+  "Not Applicable": "Appendix C: why the requirement does not apply",
+  "Not Tested": "Appendix D: why the requirement was not tested",
+};
+
+/** Short names for the principal requirements, used to group an assessment's responses. */
+export const PRINCIPAL_LABELS: Record<string, string> = {
+  "1": "Network security controls",
+  "2": "Secure configurations",
+  "3": "Protect stored account data",
+  "4": "Protect card data in transit",
+  "5": "Protect against malware",
+  "6": "Secure systems and software",
+  "7": "Restrict access by business need",
+  "8": "Identify users and authenticate access",
+  "9": "Restrict physical access",
+  "10": "Log and monitor access",
+  "11": "Test security regularly",
+  "12": "Policies and security programme",
+  A1: "Multi-tenant service providers",
+  A2: "SSL and early TLS on POS terminals",
+  A3: "Designated entities",
+};

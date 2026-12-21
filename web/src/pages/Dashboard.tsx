@@ -4,10 +4,12 @@ import {
   Anchor, Badge, Box, Button, Grid, Group, Paper, RingProgress, SimpleGrid, Skeleton, Stack, Table, Text, ThemeIcon, Timeline, Title, Tooltip, UnstyledButton,
 } from "@mantine/core";
 import {
-  IconAlertTriangle, IconArrowRight, IconCalendarDue, IconCircleCheck, IconDevices, IconPlus, IconUpload,
+  IconAlertTriangle, IconArrowRight, IconCalendarDue, IconCircleCheck, IconClipboardCheck, IconDevices, IconPlus, IconUpload,
 } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { api, fmtDate } from "../api";
+import { pct, shortTypeLabel, type AssessmentSummary } from "../assessments";
+import AssessmentBar from "../components/AssessmentBar";
 import { useAuth } from "../auth";
 import { ENTITY_ICON } from "../entityMeta";
 import { scoreColor } from "../theme";
@@ -24,6 +26,37 @@ interface Dash {
   expiries: { what: string; register: string; id: number; date: string; overdue: boolean }[];
   recent: { id: number; action: string; entityType: string | null; entityId: number | null; detail: string | null; userEmail: string | null; createdAt: string }[];
   channels: { id: number; name: string; channelType: string; saqType: string | null; aocExpiry: string | null; aocValid: boolean }[];
+  assessments: AssessmentSummary[];
+}
+
+/** Progress of the organisation's current assessments. */
+function Assessments({ items }: { items: AssessmentSummary[] }) {
+  return (
+    <Panel title="Assessments" action={<Anchor component={Link} to="/assessments" fz="xs">All assessments</Anchor>}>
+      {items.length === 0 ? (
+        <Group gap="xs">
+          <IconClipboardCheck size={18} color="var(--app-ink-soft)" />
+          <Text fz="sm" c="dimmed">No assessments yet. <Anchor component={Link} to="/assessments?start=true" fz="sm">Start one</Anchor> to answer each requirement in your SAQ.</Text>
+        </Group>
+      ) : (
+        <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} spacing="lg">
+          {items.map((a) => (
+            <UnstyledButton key={a.id} component={Link} to={`/assessments/${a.id}`} className="assessment-card">
+              <Group justify="space-between" wrap="nowrap" mb={8} gap="xs">
+                <Text fz="sm" fw={600} truncate="end">{a.name}</Text>
+                <StatusBadge value={a.status} size="sm" />
+              </Group>
+              <AssessmentBar progress={a.progress} />
+              <Group justify="space-between" mt={6}>
+                <Text fz="xs" c="dimmed">{shortTypeLabel(a.type)} · {a.progress.answered} of {a.progress.total} answered</Text>
+                <Text fz="xs" fw={700} className="tabular">{pct(a.progress)}%</Text>
+              </Group>
+            </UnstyledButton>
+          ))}
+        </SimpleGrid>
+      )}
+    </Panel>
+  );
 }
 
 function Panel({ title, action, children, flush = false, fill = false }: { title: string; action?: ReactNode; children: ReactNode; flush?: boolean; fill?: boolean }) {
@@ -135,6 +168,8 @@ export default function Dashboard() {
           sub={`${data.expiries.length - overdue} more due within 60 days`}
         />
       </SimpleGrid>
+
+      <Box mb="lg"><Assessments items={data.assessments ?? []} /></Box>
 
       <Grid gap="lg" mb="lg">
         <Grid.Col span={{ base: 12, lg: 8 }}>

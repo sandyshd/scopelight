@@ -8,6 +8,7 @@ import { audit } from "../lib/audit.js";
 import { env } from "../lib/env.js";
 import { deleteObject, getObject, newKey, putObject } from "../lib/storage.js";
 import { delegate, getEntity } from "../lib/entityData.js";
+import { describeEvidence, DOCUMENTS, forgetEvidence } from "../lib/assessments.js";
 
 export const documentRouter = Router();
 
@@ -20,6 +21,23 @@ async function assertRecord(orgId: number, entityKey: string, entityId: number) 
   if (!rec) throw new HttpError(404, `${e.label} not found`);
   return e;
 }
+
+// Every document in the organisation, newest first, with the record it is attached to.
+// Used to pick documents as evidence for an assessment. ?q= filters by file name.
+documentRouter.get(
+  "/",
+  asyncH(async (req, res) => {
+    const q = req.query.q ? String(req.query.q) : undefined;
+    const docs = await prisma.document.findMany({
+      where: { orgId: req.orgId, ...(q ? { fileName: { contains: q, mode: "insensitive" as const } } : {}) },
+      orderBy: { createdAt: "desc" },
+      take: 200,
+      select: { id: true, fileName: true, category: true, entityType: true, entityId: true, createdAt: true },
+    });
+    const records = await describeEvidence(req.orgId!, docs.map((d) => ({ id: d.id, entityType: d.entityType, entityId: d.entityId })));
+    res.json(docs.map((d, i) => ({ ...d, record: { kind: records[i].kind, title: records[i].title } })));
+  }),
+);
 
 // List documents for a record
 documentRouter.get(
@@ -90,6 +108,7 @@ documentRouter.delete(
     if (!doc) throw new HttpError(404, "Document not found");
     await deleteObject(doc.storageKey);
     await prisma.document.delete({ where: { id: doc.id } });
+    await forgetEvidence(req.orgId!, DOCUMENTS, doc.id);
     await audit(req, "DELETE_DOCUMENT", getEntity(doc.entityType).label, doc.entityId, doc.fileName);
     res.json({ ok: true });
   }),

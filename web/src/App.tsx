@@ -17,6 +17,8 @@ const AuditLog = lazy(() => import("./pages/AuditLog"));
 const Organisations = lazy(() => import("./pages/Organisations"));
 const Account = lazy(() => import("./pages/Account"));
 const OrgProfile = lazy(() => import("./pages/OrgProfile"));
+const Assessments = lazy(() => import("./pages/Assessments"));
+const Assessment = lazy(() => import("./pages/Assessment"));
 
 export default function App() {
   const { user, loading, orgId } = useAuth();
@@ -45,6 +47,8 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<Navigate to="/" replace />} />
           <Route path="/" element={needsOrg ? <Navigate to="/admin/organisations" replace /> : <Dashboard />} />
+          <Route path="/assessments" element={<Assessments />} />
+          <Route path="/assessments/:id" element={<Assessment />} />
           <Route path="/r/:key" element={<RegisterList />} />
           <Route path="/r/:key/new" element={<RecordForm />} />
           <Route path="/r/:key/upload" element={<BulkUpload />} />

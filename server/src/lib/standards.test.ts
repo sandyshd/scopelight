@@ -91,8 +91,9 @@ describe("loadStandardFile", () => {
   }
 
   /** Fake the two tables; the transaction runs its callback against the same fakes. */
-  function fakeDb(storedHash: string | null) {
+  function fakeDb(storedHash: string | null, answered: string[] = []) {
     const requirement = {
+      findMany: mock.fn(async (_args: { where: unknown }) => answered.map((number) => ({ number }))),
       deleteMany: mock.fn(async (_args: { where: unknown }) => ({ count: 1 })),
       upsert: mock.fn(async (_args: { where: unknown; create: Record<string, unknown>; update: Record<string, unknown> }) => ({})),
     };
@@ -124,6 +125,17 @@ describe("loadStandardFile", () => {
       milestone: 2,
       saqTypes: ["B-IP"],
     });
+  });
+
+  test("refuses to drop requirements an assessment has answered", async () => {
+    const db = fakeDb(null, ["1.2.8"]);
+    await assert.rejects(loadStandardFile(writeSample()), /1\.2\.8 left the data file but assessments have answered them/);
+    assert.deepEqual(db.requirement.findMany.mock.calls[0].arguments[0].where, {
+      standardId: 4,
+      number: { notIn: ["1.2.9", "1.2.10", "12.10.7", "A1.1.1"] },
+      responses: { some: {} },
+    });
+    assert.equal(db.requirement.deleteMany.mock.callCount(), 0);
   });
 
   test("skips a file that is already loaded unchanged", async () => {

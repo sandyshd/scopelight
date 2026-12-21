@@ -61,3 +61,12 @@ body { background: var(--app-bg); -webkit-font-smoothing: antialiased; font-feat
 
 /* Keep absolutely positioned helpers (e.g. .sr-only) inside horizontally scrolling tables. */
 .mantine-TableScrollContainer-scrollContainer { position: relative; }
+
+/* Assessments */
+.legend-chip { padding: 4px 9px; border-radius: 99px; border: 1px solid var(--app-border); }
+.legend-chip:hover { background: var(--app-subtle); }
+.legend-chip[data-active] { background: var(--app-subtle); border-color: var(--mantine-color-brand-6); }
+.response-card { border: 1px solid var(--app-border); }
+.response-card[data-checked] { border-color: var(--mantine-color-brand-6); background: var(--app-subtle); }
+.assessment-card { display: block; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--app-border); }
+.assessment-card:hover { background: var(--app-subtle); }

@@ -10,15 +10,17 @@ import { api, type Ref, type Row } from "../api";
 import { useAuth } from "../auth";
 import { ENTITY_ICON } from "../entityMeta";
 import { EmptyBlock, ErrorAlert, notify, PageHeader, prettyOption, sectionsOf, useEntity, useOptions } from "../components/ui";
+import { useRequirements } from "../requirements";
 import type { FieldDef } from "../../../shared/entities";
 
 type Values = Record<string, unknown>;
 
+const isMulti = (f: FieldDef) => f.type === "multiref" || f.type === "sharedmultiref";
 const toInput = (f: FieldDef, v: unknown): unknown => {
-  if (v === null || v === undefined) return f.type === "multiref" ? [] : f.type === "bool" ? false : "";
+  if (v === null || v === undefined) return isMulti(f) ? [] : f.type === "bool" ? false : "";
   if (f.type === "date") return String(v).slice(0, 10);
   if (f.type === "ref") return String((v as Ref).id);
-  if (f.type === "multiref") return (v as Ref[]).map((r) => r.id);
+  if (isMulti(f)) return (v as Ref[]).map((r) => r.id);
   return v;
 };
 
@@ -73,6 +75,37 @@ function MultiRefInput({ field, value, onChange }: { field: FieldDef; value: num
   );
 }
 
+/** Pick PCI DSS requirements by number or by words in their summary. */
+function RequirementsInput({ field, value, onChange }: { field: FieldDef; value: number[]; onChange: (v: number[]) => void }) {
+  const { data, isLoading } = useRequirements();
+  const summary = useMemo(() => new Map((data ?? []).map((r) => [String(r.id), r.summary])), [data]);
+  return (
+    <MultiSelect
+      label={field.label}
+      description={field.help}
+      placeholder={value.length ? undefined : isLoading ? "Loading…" : "Search by number or words, such as 8.3 or password"}
+      data={(data ?? []).map((r) => ({ value: String(r.id), label: r.number }))}
+      value={value.map(String)}
+      onChange={(x) => onChange(x.map(Number))}
+      filter={({ options, search }) => {
+        const q = search.trim().toLowerCase();
+        return q ? options.filter((o) => "value" in o && (o.label.toLowerCase().startsWith(q) || summary.get(o.value)?.toLowerCase().includes(q))) : options;
+      }}
+      renderOption={({ option }) => (
+        <Box>
+          <Text fz="sm" fw={600} className="tabular">{option.label}</Text>
+          <Text fz="xs" c="dimmed" lineClamp={2}>{summary.get(option.value)}</Text>
+        </Box>
+      )}
+      searchable
+      clearable
+      limit={60}
+      maxDropdownHeight={320}
+      nothingFoundMessage="No matching requirements"
+    />
+  );
+}
+
 function FieldInput({ field: f, value: v, onChange, error, selfId }: { field: FieldDef; value: unknown; onChange: (v: unknown) => void; error?: string; selfId?: number }) {
   const common = { label: f.label, description: f.help, withAsterisk: f.required, error };
   switch (f.type) {
@@ -113,6 +146,8 @@ function FieldInput({ field: f, value: v, onChange, error, selfId }: { field: Fi
       return <RefInput field={f} value={String(v ?? "")} onChange={onChange} error={error} selfId={selfId} />;
     case "multiref":
       return <MultiRefInput field={f} value={(v as number[]) ?? []} onChange={onChange} />;
+    case "sharedmultiref":
+      return <RequirementsInput field={f} value={(v as number[]) ?? []} onChange={onChange} />;
     default:
       return <TextInput {...common} type={f.type === "email" ? "email" : "text"} value={String(v ?? "")} onChange={(e) => onChange(e.currentTarget.value)} />;
   }
@@ -233,7 +268,7 @@ export default function RecordForm() {
                     <Paper p="lg">
                       <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="lg" verticalSpacing="md">
                         {s.fields.map((f) => (
-                          <Box key={f.name} style={f.type === "textarea" || f.type === "multiref" ? { gridColumn: "1 / -1" } : undefined}>
+                          <Box key={f.name} style={f.type === "textarea" || isMulti(f) ? { gridColumn: "1 / -1" } : undefined}>
                             <FieldInput
                               field={f}
                               value={values[f.name]}

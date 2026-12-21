@@ -30,6 +30,8 @@ const TONE: Record<string, string> = {
   Pass: "green", Fail: "red", Pending: "amber",
   Completed: "green", "In progress": "brand", "Not started": "amber", Overdue: "red", Assigned: "brand", Planned: "gray", "On hold": "amber",
   Submitted: "brand", Rejected: "red",
+  // assessment responses
+  "In Place": "green", "In Place with CCW": "teal", "Not Applicable": "gray", "Not Tested": "violet", "Not in Place": "red", "Not answered": "gray",
 };
 const PRETTY: Record<string, string> = { HIGH: "High", MEDIUM: "Medium", LOW: "Low", OPEN: "Open", IN_PROGRESS: "In progress", RESOLVED: "Resolved" };
 export const prettyOption = (o: string) => PRETTY[o] ?? o;
@@ -68,6 +70,17 @@ export function FieldValue({ field, value, link = true }: { field: FieldDef; val
     case "ref": {
       const r = value as Ref;
       return link ? <Anchor component={Link} to={`/r/${field.ref}/${r.id}`} fz="sm">{r.title}</Anchor> : <Text span fz="sm">{r.title}</Text>;
+    }
+    case "sharedref":
+      return <Text span fz="sm" className="tabular">{(value as Ref).title}</Text>;
+    case "sharedmultiref": {
+      const arr = value as Ref[];
+      if (!arr.length) return <Text span c="dimmed">—</Text>;
+      return (
+        <Group gap={4}>
+          {arr.map((r) => <Pill key={r.id} className="tabular">{r.title ?? `#${r.id}`}</Pill>)}
+        </Group>
+      );
     }
     case "multiref": {
       const arr = value as Ref[];

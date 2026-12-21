@@ -6,7 +6,7 @@ import { asyncH, HttpError } from "../lib/http.js";
 import { canWrite } from "../lib/auth.js";
 import { audit } from "../lib/audit.js";
 import { prisma } from "../lib/db.js";
-import { buildData, delegate, getEntity } from "../lib/entityData.js";
+import { buildData, delegate, getEntity, isLink, isMultiRef, isSingleRef, linkableWhere, refTarget, relName } from "../lib/entityData.js";
 import type { EntityDef, FieldDef } from "../../../shared/entities.js";
 
 // Bulk upload (legacy AssetMultipleUpload / PCILocationMultipleUpload / CustomerUserMulitpleUpload)
@@ -36,8 +36,8 @@ importRouter.get(
       if (f.type === "number") hint = "Whole number";
       if (f.type === "bool") hint = "Yes or No";
       if (f.type === "select") hint = `One of: ${f.options!.join(", ")}`;
-      if (f.type === "ref") hint = `Name of an existing ${getEntity(f.ref!).label.toLowerCase()}`;
-      if (f.type === "multiref") hint = `Names of existing ${getEntity(f.ref!).plural.toLowerCase()}, separated by ;`;
+      if (isSingleRef(f)) hint = `Name of an existing ${refTarget(f).label.toLowerCase()}`;
+      if (isMultiRef(f)) hint = `Names of existing ${refTarget(f).plural.toLowerCase()}, separated by ;`;
       help.addRow([columnLabel(f), (f.required ? "Required. " : "") + hint]);
     }
     help.columns.forEach((c) => (c.width = 50));
@@ -87,13 +87,13 @@ importRouter.post(
     });
     if (!colMap.size) throw new HttpError(400, "No recognised columns. Download the template and use its header row.");
 
-    // Lookup tables for ref/multiref by title
+    // Lookup tables for links by title, keyed by the target's Prisma model
     const lookups = new Map<string, Map<string, number>>();
-    for (const f of fields.filter((x) => x.type === "ref" || x.type === "multiref")) {
-      const t = getEntity(f.ref!);
-      if (lookups.has(t.key)) continue;
-      const rows = await delegate(t.model).findMany({ where: { orgId: req.orgId, archived: false }, select: { id: true, [t.titleField]: true } });
-      lookups.set(t.key, new Map(rows.map((r: Record<string, unknown>) => [String(r[t.titleField]).trim().toLowerCase(), r.id as number])));
+    for (const f of fields.filter(isLink)) {
+      const t = refTarget(f);
+      if (lookups.has(t.model)) continue;
+      const rows = await delegate(t.model).findMany({ where: linkableWhere(t, req.orgId!), select: { id: true, [t.titleField]: true } });
+      lookups.set(t.model, new Map(rows.map((r: Record<string, unknown>) => [String(r[t.titleField]).trim().toLowerCase(), r.id as number])));
     }
 
     const errors: { row: number; message: string }[] = [];
@@ -107,15 +107,15 @@ importRouter.post(
         for (const [col, f] of colMap) {
           const raw = cellValue(row.getCell(col).value);
           if (raw !== "" && raw !== null) any = true;
-          if (f.type === "ref") {
+          if (isSingleRef(f)) {
             if (raw === "") continue;
-            const id = lookups.get(f.ref!)!.get(String(raw).trim().toLowerCase());
+            const id = lookups.get(refTarget(f).model)!.get(String(raw).trim().toLowerCase());
             if (!id) throw new HttpError(400, `${f.label} "${raw}" not found`);
             body[f.name] = id;
-          } else if (f.type === "multiref") {
+          } else if (isMultiRef(f)) {
             const names = String(raw).split(";").map((s) => s.trim()).filter(Boolean);
             body[f.name] = names.map((n) => {
-              const id = lookups.get(f.ref!)!.get(n.toLowerCase());
+              const id = lookups.get(refTarget(f).model)!.get(n.toLowerCase());
               if (!id) throw new HttpError(400, `${f.label} "${n}" not found`);
               return id;
             });
@@ -150,8 +150,8 @@ importRouter.get(
     const fields = e.fields;
     const include: Record<string, unknown> = {};
     for (const f of fields) {
-      if (f.type === "ref") include[f.name.replace(/Id$/, "")] = { select: { [getEntity(f.ref!).titleField]: true } };
-      if (f.type === "multiref") include[f.name] = { select: { [getEntity(f.ref!).titleField]: true } };
+      if (isSingleRef(f)) include[relName(f)] = { select: { [refTarget(f).titleField]: true } };
+      if (isMultiRef(f)) include[f.name] = { select: { [refTarget(f).titleField]: true } };
     }
     const rows = await delegate(e.model).findMany({ where: { orgId: req.orgId, archived: false }, include, orderBy: { id: "asc" } });
     const wb = new ExcelJS.Workbook();
@@ -161,11 +161,11 @@ importRouter.get(
       ws.addRow([
         r.id,
         ...fields.map((f) => {
-          if (f.type === "ref") {
-            const rel = r[f.name.replace(/Id$/, "")];
-            return rel ? rel[getEntity(f.ref!).titleField] : "";
+          if (isSingleRef(f)) {
+            const rel = r[relName(f)];
+            return rel ? rel[refTarget(f).titleField] : "";
           }
-          if (f.type === "multiref") return (r[f.name] ?? []).map((x: Record<string, unknown>) => x[getEntity(f.ref!).titleField]).join("; ");
+          if (isMultiRef(f)) return (r[f.name] ?? []).map((x: Record<string, unknown>) => x[refTarget(f).titleField]).join("; ");
           if (f.type === "bool") return r[f.name] ? "Yes" : "No";
           return r[f.name] ?? "";
         }),

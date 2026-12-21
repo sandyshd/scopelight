@@ -1,8 +1,11 @@
 import type { Request } from "express";
 import { prisma } from "./db.js";
 
+/** Who did something: an Express request, or the same details from elsewhere. */
+export type AuditActor = Pick<Request, "orgId" | "user" | "ip">;
+
 export async function audit(
-  req: Request,
+  actor: AuditActor,
   action: string,
   entityType?: string,
   entityId?: number,
@@ -12,13 +15,13 @@ export async function audit(
   try {
     await prisma.auditLog.create({
       data: {
-        orgId: orgOverride !== undefined ? orgOverride : req.orgId ?? null,
-        userEmail: req.user?.email ?? null,
+        orgId: orgOverride !== undefined ? orgOverride : actor.orgId ?? null,
+        userEmail: actor.user?.email ?? null,
         action,
         entityType,
         entityId,
         detail: detail?.slice(0, 2000),
-        ip: req.ip,
+        ip: actor.ip,
       },
     });
   } catch (e) {

@@ -1,4 +1,4 @@
-import { ENTITY_BY_KEY, type EntityDef, type FieldDef } from "../../../shared/entities.js";
+import { ENTITY_BY_KEY, SHARED_BY_KEY, type EntityDef, type FieldDef } from "../../../shared/entities.js";
 import { prisma } from "./db.js";
 import { HttpError } from "./http.js";
 
@@ -14,11 +14,39 @@ export function getEntity(key: string): EntityDef {
 /** Prisma relation name for a ref field: "channelId" -> "channel". */
 export const relName = (f: FieldDef) => f.name.replace(/Id$/, "");
 
-function coerce(f: FieldDef, raw: unknown): unknown {
+/** A link to one record: a register (ref) or shared data (sharedref). */
+export const isSingleRef = (f: FieldDef) => f.type === "ref" || f.type === "sharedref";
+/** A link to many records: a register (multiref) or shared data (sharedmultiref). */
+export const isMultiRef = (f: FieldDef) => f.type === "multiref" || f.type === "sharedmultiref";
+export const isLink = (f: FieldDef) => isSingleRef(f) || isMultiRef(f);
+
+/** What a link field points at. Shared data has no orgId and no archived flag. */
+export interface RefTarget {
+  key: string;
+  model: string;
+  label: string;
+  plural: string;
+  titleField: string;
+  shared: boolean;
+}
+
+export function refTarget(f: FieldDef): RefTarget {
+  if (f.type === "sharedref" || f.type === "sharedmultiref") {
+    const s = SHARED_BY_KEY[f.ref!];
+    if (!s) throw new Error(`Field ${f.name} links to unknown shared data "${f.ref}"`);
+    return { ...s, shared: true };
+  }
+  return { ...getEntity(f.ref!), shared: false };
+}
+
+/** The rows a link field may point at, for lookups by title. */
+export const linkableWhere = (t: RefTarget, orgId: number) => (t.shared ? {} : { orgId, archived: false });
+
+export function coerce(f: FieldDef, raw: unknown): unknown {
   if (raw === undefined) return undefined;
   if (raw === null || raw === "") {
     if (f.type === "bool") return false;
-    if (f.type === "multiref") return [];
+    if (isMultiRef(f)) return [];
     return null;
   }
   switch (f.type) {
@@ -34,12 +62,14 @@ function coerce(f: FieldDef, raw: unknown): unknown {
     }
     case "bool":
       return raw === true || raw === "true" || raw === 1 || raw === "1" || String(raw).toLowerCase() === "yes";
-    case "ref": {
+    case "ref":
+    case "sharedref": {
       const n = Number(raw);
       if (!Number.isInteger(n)) throw new HttpError(400, `${f.label} is invalid`);
       return n;
     }
-    case "multiref": {
+    case "multiref":
+    case "sharedmultiref": {
       const arr = Array.isArray(raw) ? raw : [raw];
       return arr.map((x) => Number(x)).filter((x) => Number.isInteger(x));
     }
@@ -65,11 +95,15 @@ function coerce(f: FieldDef, raw: unknown): unknown {
   }
 }
 
-/** Ensure every referenced id exists in the same tenant (prevents cross-tenant linking). */
-async function assertSameOrg(orgId: number, f: FieldDef, ids: number[]) {
+/**
+ * Ensure every linked id exists. Register links must be in the same organisation
+ * (prevents cross-tenant linking); shared data only has to exist.
+ */
+async function assertLinkable(orgId: number, f: FieldDef, ids: number[]) {
   if (!ids.length) return;
-  const target = getEntity(f.ref!);
-  const count = await delegate(target.model).count({ where: { orgId, id: { in: ids } } });
+  const target = refTarget(f);
+  const where = target.shared ? { id: { in: ids } } : { orgId, id: { in: ids } };
+  const count = await delegate(target.model).count({ where });
   if (count !== new Set(ids).size) throw new HttpError(400, `${f.label}: one or more selected items were not found`);
 }
 
@@ -84,12 +118,12 @@ export async function buildData(entity: EntityDef, body: Record<string, unknown>
     let v = coerce(f, body[f.name]);
     if ((v === null || v === undefined) && f.default !== undefined) v = f.default;
     if (f.required && (v === null || v === undefined)) throw new HttpError(400, `${f.label} is required`);
-    if (f.type === "ref") {
-      if (v !== null) await assertSameOrg(orgId, f, [v as number]);
+    if (isSingleRef(f)) {
+      if (v !== null) await assertLinkable(orgId, f, [v as number]);
       data[relName(f)] = v === null ? (mode === "create" ? undefined : { disconnect: true }) : { connect: { id: v } };
-    } else if (f.type === "multiref") {
+    } else if (isMultiRef(f)) {
       const ids = v as number[];
-      await assertSameOrg(orgId, f, ids);
+      await assertLinkable(orgId, f, ids);
       data[f.name] = mode === "create" ? { connect: ids.map((id) => ({ id })) } : { set: ids.map((id) => ({ id })) };
     } else {
       data[f.name] = v;
@@ -105,32 +139,34 @@ export async function buildData(entity: EntityDef, body: Record<string, unknown>
   return data;
 }
 
-/** include clause giving titles for refs and ids/titles for multirefs. */
+/** include clause giving titles for single links and ids/titles for multi links. */
 export function includeFor(entity: EntityDef, detail: boolean) {
   const include: Record<string, unknown> = {};
   for (const f of entity.fields) {
-    if (f.type === "ref") {
-      const t = getEntity(f.ref!);
+    if (isSingleRef(f)) {
+      const t = refTarget(f);
       include[relName(f)] = { select: { id: true, [t.titleField]: true } };
-    } else if (f.type === "multiref") {
-      const t = getEntity(f.ref!);
-      include[f.name] = detail ? { select: { id: true, [t.titleField]: true }, where: { archived: false } } : { select: { id: true } };
+    } else if (isMultiRef(f)) {
+      const t = refTarget(f);
+      include[f.name] = detail
+        ? { select: { id: true, [t.titleField]: true }, ...(t.shared ? {} : { where: { archived: false } }) }
+        : { select: { id: true } };
     }
   }
   return include;
 }
 
-/** Flatten a Prisma row into the API shape: refs -> {id,title}, multirefs -> [{id,title}]. */
+/** Flatten a Prisma row into the API shape: single links -> {id,title}, multi links -> [{id,title}]. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function toDto(entity: EntityDef, row: any) {
   const out: Record<string, unknown> = { id: row.id, archived: row.archived, createdAt: row.createdAt, updatedAt: row.updatedAt };
   for (const f of entity.fields) {
-    if (f.type === "ref") {
+    if (isSingleRef(f)) {
       const r = row[relName(f)];
-      const t = getEntity(f.ref!);
+      const t = refTarget(f);
       out[f.name] = r ? { id: r.id, title: String(r[t.titleField]) } : null;
-    } else if (f.type === "multiref") {
-      const t = getEntity(f.ref!);
+    } else if (isMultiRef(f)) {
+      const t = refTarget(f);
       out[f.name] = (row[f.name] ?? []).map((r: Record<string, unknown>) => ({ id: r.id, title: r[t.titleField] !== undefined ? String(r[t.titleField]) : undefined }));
     } else {
       out[f.name] = row[f.name];

@@ -5,7 +5,8 @@ import { ENTITIES } from "../../../shared/entities.js";
 import { asyncH, HttpError } from "../lib/http.js";
 import { canAdmin, canWrite } from "../lib/auth.js";
 import { audit } from "../lib/audit.js";
-import { buildData, delegate, getEntity, includeFor, searchWhere, toDto } from "../lib/entityData.js";
+import { delegate, getEntity, includeFor, isLink, isMultiRef, isSingleRef, searchWhere, toDto } from "../lib/entityData.js";
+import { actorOf, createRecord, setArchived, updateRecord } from "../lib/records.js";
 
 export const entityRouter = Router();
 
@@ -36,15 +37,15 @@ entityRouter.get(
     const pageSize = Math.min(200, Math.max(1, Number(req.query.pageSize ?? 25)));
     const sortField = String(req.query.sort ?? "");
     const dir = req.query.dir === "asc" ? "asc" : "desc";
-    const scalarSort = e.fields.find((f) => f.name === sortField && !["ref", "multiref"].includes(f.type));
+    const scalarSort = e.fields.find((f) => f.name === sortField && !isLink(f));
     const where: Record<string, unknown> = { orgId: req.orgId, archived, ...searchWhere(e, req.query.q ? String(req.query.q) : undefined) };
     // Simple equality filters: ?f.rating=HIGH&f.channelId=3
     for (const [k, v] of Object.entries(req.query)) {
       if (!k.startsWith("f.") || v === "") continue;
       const field = e.fields.find((f) => f.name === k.slice(2));
       if (!field) continue;
-      if (field.type === "ref") where[field.name] = Number(v);
-      else if (field.type === "multiref") where[field.name] = { some: { id: Number(v) } };
+      if (isSingleRef(field)) where[field.name] = Number(v);
+      else if (isMultiRef(field)) where[field.name] = { some: { id: Number(v) } };
       else if (field.type === "bool") where[field.name] = v === "true";
       else if (field.type === "select") where[field.name] = String(v);
     }
@@ -102,9 +103,8 @@ entityRouter.post(
   asyncH(async (req, res) => {
     const e = getEntity(req.params.key);
     const { action, ids } = z.object({ action: z.enum(["archive", "restore"]), ids: z.array(z.number().int()).min(1).max(500) }).parse(req.body);
-    const n = await delegate(e.model).updateMany({ where: { id: { in: ids }, orgId: req.orgId }, data: { archived: action === "archive" } });
-    for (const id of ids) await audit(req, action.toUpperCase(), e.label, id, "bulk action");
-    res.json({ updated: n.count });
+    const changed = await setArchived(actorOf(req), e, ids, action === "archive", "bulk action");
+    res.json({ updated: changed.length });
   }),
 );
 
@@ -123,10 +123,7 @@ entityRouter.post(
   canWrite,
   asyncH(async (req, res) => {
     const e = getEntity(req.params.key);
-    const data = await buildData(e, req.body ?? {}, req.orgId!, "create");
-    const row = await delegate(e.model).create({ data: { ...data, org: { connect: { id: req.orgId } } }, include: includeFor(e, true) });
-    await audit(req, "CREATE", e.label, row.id, String(row[e.titleField]));
-    res.status(201).json(toDto(e, row));
+    res.status(201).json(await createRecord(actorOf(req), e, req.body ?? {}));
   }),
 );
 
@@ -135,14 +132,7 @@ entityRouter.put(
   canWrite,
   asyncH(async (req, res) => {
     const e = getEntity(req.params.key);
-    const id = Number(req.params.id);
-    const existing = await delegate(e.model).findFirst({ where: { id, orgId: req.orgId } });
-    if (!existing) throw new HttpError(404, `${e.label} not found`);
-    const data = await buildData(e, { ...(req.body ?? {}), id }, req.orgId!, "update");
-    const row = await delegate(e.model).update({ where: { id }, data, include: includeFor(e, true) });
-    const changed = Object.keys(data).filter((k) => JSON.stringify(existing[k]) !== JSON.stringify(data[k]));
-    await audit(req, "UPDATE", e.label, id, `fields: ${changed.join(", ")}`);
-    res.json(toDto(e, row));
+    res.json(await updateRecord(actorOf(req), e, Number(req.params.id), req.body ?? {}));
   }),
 );
 
@@ -153,9 +143,8 @@ for (const action of ["archive", "restore"] as const) {
     asyncH(async (req, res) => {
       const e = getEntity(req.params.key);
       const id = Number(req.params.id);
-      const n = await delegate(e.model).updateMany({ where: { id, orgId: req.orgId }, data: { archived: action === "archive" } });
-      if (!n.count) throw new HttpError(404, `${e.label} not found`);
-      await audit(req, action.toUpperCase(), e.label, id);
+      const changed = await setArchived(actorOf(req), e, [id], action === "archive");
+      if (!changed.length) throw new HttpError(404, `${e.label} not found`);
       res.json({ ok: true });
     }),
   );

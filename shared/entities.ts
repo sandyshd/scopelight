@@ -12,7 +12,9 @@ export type FieldType =
   | "select"
   | "email"
   | "ref"
-  | "multiref";
+  | "multiref"
+  | "sharedref" // link to one row of shared data (SHARED_DATA), not to a register
+  | "sharedmultiref";
 
 export interface FieldDef {
   name: string;
@@ -20,7 +22,7 @@ export interface FieldDef {
   type: FieldType;
   required?: boolean;
   options?: string[]; // for select
-  ref?: string; // entity key for ref / multiref
+  ref?: string; // entity key for ref / multiref; SHARED_DATA key for sharedref / sharedmultiref
   help?: string;
   list?: boolean; // show as column in register list
   importable?: boolean; // allowed in Excel/CSV import (default true for scalar types)
@@ -41,9 +43,22 @@ export interface EntityDef {
   legacy: string; // legacy screens this replaces (traceability)
 }
 
+/**
+ * Reference data every organisation shares, such as the PCI DSS requirement list.
+ * Its rows have no orgId, so links to it check that the row exists instead of
+ * checking the organisation.
+ */
+export interface SharedDef {
+  key: string;
+  model: string; // Prisma delegate name
+  label: string;
+  plural: string;
+  titleField: string;
+}
+
 const yes = true;
 
-export const SAQ_TYPES = ["A", "A-EP", "B", "B-IP", "C", "C-VT", "P2PE", "D-Merchant", "D-Service Provider"];
+export const SAQ_TYPES = ["A", "A-EP", "B", "B-IP", "C", "C-VT", "P2PE", "SPoC", "D-Merchant", "D-Service Provider"];
 export const CHANNEL_TYPES = ["E-commerce", "Mail / Telephone order (MOTO)", "Card present (POS)", "Unattended terminal", "Mobile", "Other"];
 export const ASSET_TYPES = ["POS terminal", "PIN pad", "Server", "Workstation", "Network device", "Firewall", "Database", "Application", "Mobile device", "Paper records", "Other"];
 export const RISK_ASSESSMENT = ["Not started", "In progress", "Completed"];
@@ -323,3 +338,9 @@ export const ENTITIES: EntityDef[] = [
 ];
 
 export const ENTITY_BY_KEY: Record<string, EntityDef> = Object.fromEntries(ENTITIES.map((e) => [e.key, e]));
+
+export const SHARED_DATA: SharedDef[] = [
+  { key: "requirements", model: "requirement", label: "PCI DSS requirement", plural: "PCI DSS requirements", titleField: "number" },
+];
+
+export const SHARED_BY_KEY: Record<string, SharedDef> = Object.fromEntries(SHARED_DATA.map((s) => [s.key, s]));

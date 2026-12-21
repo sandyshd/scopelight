@@ -458,3 +458,37 @@ model AuditLog {
 
   @@index([orgId, createdAt])
 }
+
+/// A published version of a security standard, such as PCI DSS v4.0.1. Shared by every
+/// organisation (no orgId). Filled from shared/standards/*.json on container start.
+model Standard {
+  id           Int           @id @default(autoincrement())
+  name         String // "PCI DSS"
+  version      String // "4.0.1"
+  published    String? // "2024-06"
+  dataHash     String // SHA-256 of the data file last loaded, so an unchanged file is skipped
+  requirements Requirement[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@unique([name, version])
+}
+
+/// One requirement of a standard, with the SAQs that include it
+model Requirement {
+  id            Int       @id @default(autoincrement())
+  standardId    Int
+  standard      Standard  @relation(fields: [standardId], references: [id])
+  number        String // "1.2.9", "A2.1.1"
+  principal     String // principal requirement: "1" to "12", or "A1" to "A3"
+  position      Int // order in the standard: 1.2.9 comes before 1.2.10
+  summary       String // our own one-line summary, not the standard's wording
+  appliesTo     String // merchant / service provider / both
+  frequency     String? // how often it must be performed, when the standard sets one
+  effectiveDate DateTime? // when a future-dated requirement became mandatory
+  milestone     Int? // Prioritized Approach milestone, 1 to 6
+  saqTypes      String[] // SAQs that include it (values of SAQ_TYPES)
+
+  @@unique([standardId, number])
+  @@index([standardId, position])
+}

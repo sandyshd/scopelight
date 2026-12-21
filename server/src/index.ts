@@ -17,6 +17,7 @@ import { importRouter } from "./routes/import.js";
 import { dashboardRouter } from "./routes/dashboard.js";
 import { adminRouter } from "./routes/admin.js";
 import { searchRouter } from "./routes/search.js";
+import { standardsRouter } from "./routes/standards.js";
 
 const app = express();
 app.set("trust proxy", 1); // behind Azure Container Apps ingress
@@ -50,6 +51,7 @@ app.use("/api/comments", authenticate, requireOrg, commentRouter);
 app.use("/api/import", authenticate, requireOrg, importRouter);
 app.use("/api/dashboard", authenticate, requireOrg, dashboardRouter);
 app.use("/api/search", authenticate, requireOrg, searchRouter);
+app.use("/api/standards", authenticate, standardsRouter);
 app.use("/api", (_req, _res, next) => next(new HttpError(404, "Not found")));
 
 // Serve the built React app

@@ -1,10 +1,13 @@
 // End-to-end smoke test. Usage: BASE_URL=http://localhost:8080 CHROME=/usr/bin/google-chrome node e2e/smoke.mjs
 import { chromium } from "playwright-core";
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:8080";
 const PW = process.env.DEMO_PASSWORD ?? "DemoPass2026!";
 const SHOTS = process.env.SHOTS ?? "e2e/screenshots";
+const tmp = (name) => path.join(os.tmpdir(), name); // files to upload
 fs.mkdirSync(SHOTS, { recursive: true });
 const b = await chromium.launch({ executablePath: process.env.CHROME ?? "/usr/bin/google-chrome", args: ["--no-sandbox"] });
 let failures = 0;
@@ -92,9 +95,9 @@ await step("create a risk with links", async () => {
   await p.waitForSelector("text=Risk added.");
 });
 await step("attach evidence to the risk", async () => {
-  fs.writeFileSync("/tmp/e2e-evidence.txt", "evidence");
+  fs.writeFileSync(tmp("e2e-evidence.txt"), "evidence");
   await p.getByRole("tab", { name: /Documents/ }).click();
-  await p.setInputFiles("input[type=file]", "/tmp/e2e-evidence.txt");
+  await p.setInputFiles("input[type=file]", tmp("e2e-evidence.txt"));
   await p.waitForSelector("text=e2e-evidence.txt");
 });
 await step("comment on the risk", async () => {
@@ -123,11 +126,11 @@ await step("search the risk register", async () => {
   await p.waitForSelector(`table >> text=${riskName}`);
 });
 await step("bulk upload assets from CSV", async () => {
-  const csv = `Asset name,Asset type,Location,P2PE capable\nE2E PIN pad A ${stamp},PIN pad,Store 014 - Downtown,Yes\nE2E PIN pad B ${stamp},PIN pad,Store 027 - Riverside,No\n`;
-  fs.writeFileSync("/tmp/e2e-assets.csv", csv);
+  const csv = `Asset name,Asset type,Location,P2PE capable\nE2E PIN pad A ${stamp},PIN pad,Branch 014 - Canary Wharf,Yes\nE2E PIN pad B ${stamp},PIN pad,Branch 027 - Leeds Briggate,No\n`;
+  fs.writeFileSync(tmp("e2e-assets.csv"), csv);
   await p.goto(BASE + "/r/assets/upload");
   await p.click("button:has-text('I already have a file')");
-  await p.setInputFiles("input[type=file]", "/tmp/e2e-assets.csv");
+  await p.setInputFiles("input[type=file]", tmp("e2e-assets.csv"));
   await p.click("button:has-text('Check file')");
   await p.waitForSelector("text=All 2 rows are valid");
   await shot(p, "bulk-upload.png");

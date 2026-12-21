@@ -50,8 +50,11 @@ param postgresSkuName string = 'Standard_B1ms'
 @allowed(['Burstable', 'GeneralPurpose', 'MemoryOptimized'])
 param postgresTier string = 'Burstable'
 
-@description('PostgreSQL storage size in GB.')
+@description('PostgreSQL storage size in GB. 32 matches the Azure free account allowance.')
 param postgresStorageGb int = 32
+
+@description('Let PostgreSQL storage grow when nearly full. Off by default outside prod, so storage stays within the free 32 GiB; when full, the server turns read-only instead of growing.')
+param postgresStorageAutoGrow bool = environmentName == 'prod'
 
 @description('Days of log retention in Log Analytics.')
 param logRetentionDays int = 30
@@ -144,7 +147,7 @@ resource postgres 'Microsoft.DBforPostgreSQL/flexibleServers@2024-08-01' = {
     }
     storage: {
       storageSizeGB: postgresStorageGb
-      autoGrow: 'Enabled'
+      autoGrow: postgresStorageAutoGrow ? 'Enabled' : 'Disabled'
     }
     backup: {
       backupRetentionDays: isProd ? 35 : 7

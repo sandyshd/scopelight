@@ -326,6 +326,7 @@ Run **Application** manually with `image_tag` set to the commit SHA of an earlie
 | Setting | dev | prod |
 |---|---|---|
 | Database backup retention | 7 days | 35 days |
+| Database storage auto-grow | Off (stays within the free 32 GiB) | On |
 | Storage redundancy | LRS | ZRS |
 | Key Vault soft delete | 7 days | 90 days, with purge protection |
 
@@ -396,6 +397,9 @@ az group delete -n rg-scopelight                                            # re
 With scale to zero, the first request after an idle period takes 20–40 seconds. To connect a database client such as pgAdmin, first allow your IP address under the PostgreSQL server's **Networking** settings.
 
 ### Cost
+
+On an [Azure free account](https://azure.microsoft.com/free/), the database server (Burstable B1ms, 32 GiB storage, high availability off) is free for 12 months: 750 compute hours a month, which covers one server running all month. Some regions restrict new B1ms servers for free accounts; set `POSTGRES_LOCATION` (and `POSTGRES_ZONE` if needed) to use another region for the database only. The container registry (Basic, about $5 a month) is not part of the free services, and prod's zone-redundant storage is not covered by the free storage allowance.
+
 
 Expect roughly $20–25 a month without free-tier allowances: about $12 for the database server, $4 for database storage and $5 for the container registry. Container Apps usage for light workloads usually falls within Azure's monthly free grant. Prices vary by region; use the [Azure pricing calculator](https://azure.microsoft.com/pricing/calculator/) for an estimate.
 

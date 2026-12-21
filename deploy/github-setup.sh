@@ -73,21 +73,30 @@ fi
 SP_ID=$(az_ ad sp list --filter "appId eq '$CLIENT_ID'" --query "[0].id" -o tsv)
 [ -n "$SP_ID" ] || SP_ID=$(az_ ad sp create --id "$CLIENT_ID" --query id -o tsv)
 
-echo "==> Federated credential for repo:$REPO:environment:$ENV_NAME"
-SUBJECT="repo:$REPO:environment:$ENV_NAME"
-if [ -z "$(az_ ad app federated-credential list --id "$CLIENT_ID" --query "[?subject=='$SUBJECT'].name" -o tsv)" ]; then
-  FC_FILE=$(mktemp)
-  cat > "$FC_FILE" <<JSON
+# GitHub puts "repo:<owner>/<repo>" at the start of the token subject, or, for repositories that use
+# immutable subjects, "repo:<owner>@<owner id>/<repo>@<repo id>". Trust both forms, so the setup keeps
+# working if the repository's setting changes.
+SUB_PREFIX=$(gh api "repos/$REPO/actions/oidc/customization/sub" -q '.sub_claim_prefix // empty' 2>/dev/null | tr -d '\r' || true)
+add_federated() {   # add_federated <credential name> <subject>
+  if [ -z "$(az_ ad app federated-credential list --id "$CLIENT_ID" --query "[?subject=='$2'].name" -o tsv)" ]; then
+    echo "==> Federated credential for $2"
+    local fc_file; fc_file=$(mktemp)
+    cat > "$fc_file" <<JSON
 {
-  "name": "github-$ENV_NAME",
+  "name": "$1",
   "issuer": "https://token.actions.githubusercontent.com",
-  "subject": "$SUBJECT",
+  "subject": "$2",
   "description": "GitHub Actions, $REPO, environment $ENV_NAME",
   "audiences": ["api://AzureADTokenExchange"]
 }
 JSON
-  az ad app federated-credential create --id "$CLIENT_ID" --parameters "@$(winpath "$FC_FILE")" -o none
-  rm -f "$FC_FILE"
+    az ad app federated-credential create --id "$CLIENT_ID" --parameters "@$(winpath "$fc_file")" -o none
+    rm -f "$fc_file"
+  fi
+}
+add_federated "github-$ENV_NAME" "repo:$REPO:environment:$ENV_NAME"
+if [ -n "$SUB_PREFIX" ] && [ "$SUB_PREFIX" != "repo:$REPO" ]; then
+  add_federated "github-$ENV_NAME-immutable" "$SUB_PREFIX:environment:$ENV_NAME"
 fi
 
 echo "==> Role assignments on $RG"

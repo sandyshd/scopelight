@@ -67,6 +67,7 @@ model Organization {
   documents       Document[]
   comments        Comment[]
   auditLogs       AuditLog[]
+  assessments     Assessment[]
 }
 
 /// legacy CustomerUserMaster / AdminMaster / UserRole / RoleMaster
@@ -158,6 +159,7 @@ model PaymentChannel {
   risks       Risk[]
   policies    Policy[]
   thirdParties ThirdParty[]
+  assessments Assessment[]
   archived    Boolean  @default(false)
   createdAt   DateTime @default(now())
 }
@@ -300,7 +302,8 @@ model Policy {
   description String?
   version     String?
   owner       String?
-  pciRequirement String? // e.g. "Req 12.1"
+  pciRequirement String? // legacy free text such as "Req 12.1": converted into links to requirements on start, then cleared
+  requirements Requirement[]
   lastReviewed DateTime?
   nextReview  DateTime?
   status      String   @default("Draft") // Draft / Approved / Retired
@@ -468,6 +471,7 @@ model Standard {
   published    String? // "2024-06"
   dataHash     String // SHA-256 of the data file last loaded, so an unchanged file is skipped
   requirements Requirement[]
+  assessments  Assessment[]
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 
@@ -488,7 +492,67 @@ model Requirement {
   effectiveDate DateTime? // when a future-dated requirement became mandatory
   milestone     Int? // Prioritized Approach milestone, 1 to 6
   saqTypes      String[] // SAQs that include it (values of SAQ_TYPES)
+  policies      Policy[]
+  responses     RequirementResponse[]
 
   @@unique([standardId, number])
   @@index([standardId, position])
+}
+
+/// A PCI DSS self-assessment (one SAQ) or Report on Compliance for some of an organisation's payment channels
+model Assessment {
+  id          Int                   @id @default(autoincrement())
+  orgId       Int
+  org         Organization          @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name        String
+  standardId  Int
+  standard    Standard              @relation(fields: [standardId], references: [id])
+  type        String // a value of ASSESSMENT_TYPES: an SAQ type, or ROC
+  channels    PaymentChannel[]
+  periodStart DateTime?
+  periodEnd   DateTime?
+  assessor    String?
+  status      String                @default("In progress") // In progress / Completed
+  completedAt DateTime?
+  completedBy String?
+  responses   RequirementResponse[]
+  archived    Boolean               @default(false)
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+
+  @@index([orgId, archived])
+}
+
+/// The answer to one requirement in an assessment. Created for every requirement when the assessment starts.
+model RequirementResponse {
+  id            Int                @id @default(autoincrement())
+  assessmentId  Int
+  assessment    Assessment         @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  requirementId Int
+  requirement   Requirement        @relation(fields: [requirementId], references: [id], onDelete: Restrict)
+  status        String? // a value of RESPONSE_STATUSES; null until answered
+  justification String? // required for In Place with CCW, Not Applicable and Not Tested
+  owner         String?
+  dueDate       DateTime?
+  lastTested    DateTime?
+  updatedBy     String?
+  evidence      ResponseEvidence[]
+  updatedAt     DateTime           @updatedAt
+
+  @@unique([assessmentId, requirementId])
+}
+
+/// Evidence for a response: a link to any record or document, the same pattern Document and Comment use
+model ResponseEvidence {
+  id         Int                 @id @default(autoincrement())
+  orgId      Int
+  responseId Int
+  response   RequirementResponse @relation(fields: [responseId], references: [id], onDelete: Cascade)
+  entityType String // a register key such as "policies", or "documents"
+  entityId   Int
+  addedBy    String?
+  createdAt  DateTime            @default(now())
+
+  @@unique([responseId, entityType, entityId])
+  @@index([orgId, entityType, entityId])
 }

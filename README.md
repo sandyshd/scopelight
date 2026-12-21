@@ -36,8 +36,16 @@ The name joins PCI *scope*, where every assessment starts, with *light*: clear v
 - Locations, payment processors, products and systems, all linked to the channels they support
 - PCI units arranged as an organisation tree
 
+### PCI DSS assessments
+- The PCI DSS v4.0.1 requirement list: all 280 requirements, each with a one-line summary in our own words, who it applies to, how often it is due and the SAQs that include it
+- Assessments for one SAQ (all ten v4.0.1 SAQs, including SPoC and the January 2025 revision of SAQ A) or a Report on Compliance, covering the payment channels that share that SAQ
+- An answer for every requirement: In Place, In Place with CCW, Not Applicable or Not in Place, plus Not Tested for SAQ D and a ROC. Answers that need an explanation in an SAQ appendix can't be saved without one
+- Evidence for each requirement: link any record, or any document attached to one
+- Progress for each principal requirement, sign-off by a merchant admin, and an Excel export for the QSA or acquirer with the SAQ appendices
+
 ### Compliance registers
 - **Assets**, **risks**, **policies**, **projects** and **third parties**, with links between records in both directions
+- Policies linked to the PCI DSS requirements they cover
 - **QSA audits** and quarterly **ASV scans**
 - **Training & awareness** and **PCI requests**
 - Bulk upload from Excel or CSV with row-by-row validation, and Excel export from every register
@@ -48,7 +56,7 @@ The name joins PCI *scope*, where every assessment starts, with *light*: clear v
 - Archive and restore, singly or in bulk
 
 ### Compliance visibility
-- A dashboard scoring 12 compliance areas, with an overall status and upcoming deadlines
+- A dashboard scoring 12 compliance areas, with assessment progress, an overall status and upcoming deadlines
 - Deadline alerts in the application shell
 - Global search across all registers (Ctrl+K or /)
 
@@ -133,7 +141,7 @@ The design system lives in [`web/src/theme.ts`](web/src/theme.ts) and [`web/src/
 ```
 web/       React application (dashboard, registers, record forms and detail, bulk upload, users, audit log)
 server/    Express API, Prisma schema and migrations, seed data
-shared/    Register metadata shared by API and UI
+shared/    Register metadata shared by API and UI, and the PCI DSS requirement data (shared/standards)
 infra/     Bicep templates: shared Azure resources (main.bicep) and the Container App (app.bicep)
 deploy/    GitHub Actions setup script and the standalone Azure deployment script
 .github/   GitHub Actions workflows: Infrastructure and Application
@@ -207,6 +215,7 @@ Open http://localhost:8080. The first start creates the database and loads demo 
    cd server
    npx prisma migrate deploy
    npx prisma generate
+   npm run db:standards                  # the PCI DSS requirement list; run again after it changes
    npm run db:seed
    cd ..
    npm run build
@@ -233,18 +242,19 @@ The seed creates 12 sample merchant organisations with fictional data. The passw
 | qsa@auditco.demo | Auditor (read only) |
 | admin@scopelight.demo | Platform admin (select a merchant first) |
 
-Each organisation has its own `merchant@<key>.demo` and `analyst@<key>.demo` accounts, for example `merchant@vodafone.demo`. To reset the demo data: `cd server && npx tsx prisma/seed.ts --reset`.
+Each organisation has its own `merchant@<key>.demo` and `analyst@<key>.demo` accounts, for example `merchant@vodafone.demo`, and an SAQ B-IP assessment in progress for its card-present channel. To reset the demo data: `cd server && npx tsx prisma/seed.ts --reset`.
 
 ---
 
 ## Testing
 
 ```bash
+npm test                        # unit tests (no database needed)
 npm run build && npm start      # serves UI and API on :8080
 npm run test:e2e                # requires Chrome; set CHROME=/path/to/chrome if not /usr/bin/google-chrome
 ```
 
-The end-to-end suite signs in as each role and covers the dashboard, global search, the risk lifecycle (create, edit, resolve), document upload, comments, the activity timeline, register search, CSV bulk upload, Excel export, archive and restore, the audit trail, user management, dark mode, auditor read-only access and platform admin organisation switching. Screenshots are saved to `e2e/screenshots/`.
+The end-to-end suite signs in as each role and covers the dashboard, global search, the risk lifecycle (create, edit, resolve), document upload, comments, the activity timeline, register search, CSV bulk upload, Excel export, archive and restore, policy requirement links, a whole SAQ A assessment (start, answer every requirement, explanations, evidence, completion and Excel export), the audit trail, user management, dark mode, auditor read-only access and platform admin organisation switching. Screenshots are saved to `e2e/screenshots/`.
 
 > **Note:** sign-in is limited to 20 attempts per IP address every 15 minutes. Running the suite many times in a row returns "Too many requests" until the window passes or the server restarts.
 
@@ -418,8 +428,7 @@ For production environments, additionally:
 
 | Area | Planned work |
 |---|---|
-| **PCI DSS v4.0.1** | Full requirement catalogue with SAQ mappings, including SPoC and the January 2025 SAQ A revision |
-| **Assessments** | Per-requirement responses (In Place, CCW, N/A, Not in Place) with linked evidence and Excel export for QSAs and acquirers |
+| **Prioritized Approach** | Prioritized Approach milestones for each requirement |
 | **Rules engine** | Dashboard scoring driven by a versioned rule file keyed to PCI DSS requirements |
 | **New v4.0.1 records** | Payment page scripts (6.4.3), tamper detection (11.6.1), targeted risk analyses (12.3.1), scope confirmations (12.5.2), penetration and segmentation tests, and supplier responsibility matrices (12.8.5) |
 | **AI** | Evidence reader, smart import, compliance assistant, gap analysis and QSA prep pack, deadline watcher ([details](#ai-assisted-compliance)) |

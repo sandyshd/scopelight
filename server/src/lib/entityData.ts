@@ -139,7 +139,10 @@ export async function buildData(entity: EntityDef, body: Record<string, unknown>
   return data;
 }
 
-/** include clause giving titles for single links and ids/titles for multi links. */
+/**
+ * include clause giving titles for single links and ids/titles for multi links. Lists only
+ * need ids for register links (they show a count), but shared data is shown by title.
+ */
 export function includeFor(entity: EntityDef, detail: boolean) {
   const include: Record<string, unknown> = {};
   for (const f of entity.fields) {
@@ -148,7 +151,7 @@ export function includeFor(entity: EntityDef, detail: boolean) {
       include[relName(f)] = { select: { id: true, [t.titleField]: true } };
     } else if (isMultiRef(f)) {
       const t = refTarget(f);
-      include[f.name] = detail
+      include[f.name] = detail || t.shared
         ? { select: { id: true, [t.titleField]: true }, ...(t.shared ? {} : { where: { archived: false } }) }
         : { select: { id: true } };
     }

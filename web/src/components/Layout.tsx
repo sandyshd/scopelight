@@ -218,6 +218,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           {orgId && (
             <Stack gap={2}>
               <NavItem to="/" exact label="Compliance overview" icon={PAGE_ICON.dashboard} />
+              <NavItem to="/assessments" label="Assessments" icon={PAGE_ICON.assessments} />
               {GROUPS.map((g) => (
                 <Box key={g} mt={14}>
                   <Text fz={11.5} fw={600} c="dimmed" px={10} mb={4}>{g}</Text>

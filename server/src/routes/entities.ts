@@ -7,6 +7,7 @@ import { canAdmin, canWrite } from "../lib/auth.js";
 import { audit } from "../lib/audit.js";
 import { delegate, getEntity, includeFor, isLink, isMultiRef, isSingleRef, searchWhere, toDto } from "../lib/entityData.js";
 import { actorOf, createRecord, setArchived, updateRecord } from "../lib/records.js";
+import { forgetEvidence } from "../lib/assessments.js";
 
 export const entityRouter = Router();
 
@@ -160,6 +161,7 @@ entityRouter.delete(
     if (!existing) throw new HttpError(404, `${e.label} not found`);
     if (!existing.archived) throw new HttpError(400, "Archive the record before deleting it");
     await delegate(e.model).delete({ where: { id } });
+    await forgetEvidence(req.orgId!, e.key, id);
     await audit(req, "DELETE", e.label, id, String(existing[e.titleField]));
     res.json({ ok: true });
   }),

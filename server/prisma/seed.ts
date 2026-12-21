@@ -3,6 +3,7 @@
 import "../src/lib/env.js";
 import bcrypt from "bcryptjs";
 import { prisma } from "../src/lib/db.js";
+import { latestStandard, matchRequirements } from "../src/lib/policyRequirements.js";
 
 const DEMO_PASSWORD = process.env.DEMO_PASSWORD || "DemoPass2026!";
 const day = 86400000;
@@ -167,7 +168,10 @@ const PROFILES: Profile[] = [
 
 const pick = <T,>(arr: T[], v: number) => arr[v % arr.length];
 
-async function seedOrg(p: Profile, v: number, hash: string, extraUsers: { email: string; name: string; role: "AUDITOR" }[] = []) {
+/** The PCI DSS requirement list, loaded before seeding (empty if it has not been loaded). */
+interface Req { id: number; number: string; saqTypes: string[] }
+
+async function seedOrg(p: Profile, v: number, hash: string, reqs: Req[], extraUsers: { email: string; name: string; role: "AUDITOR" }[] = []) {
   const [lead, sec, fin, sponsor, ops, digital, analyst, siteMgr] = p.people;
   const mail = (name: string) => `${name.split(" ")[0].toLowerCase().normalize("NFD").replace(/[^a-z]/g, "")}@${p.key}.demo`;
 
@@ -250,13 +254,14 @@ async function seedOrg(p: Profile, v: number, hash: string, extraUsers: { email:
     },
   });
 
-  // Policies
-  await prisma.policy.create({ data: { ...O, name: "Information security policy", pciRequirement: "12.1", version: `${3 + (v % 3)}.${v % 4}`, owner: sec, status: "Approved", lastReviewed: d(-120 + v * 4), nextReview: d(245 + v * 4), channels: { connect: [{ id: chPos.id }, { id: chWeb.id }, { id: chMoto.id }] } } });
-  const polAccess = await prisma.policy.create({ data: { ...O, name: "Access control policy", pciRequirement: "7.1, 8.1", version: "3.0", owner: sec, status: "Approved", lastReviewed: d(-200), nextReview: d(30 - v * 4) } });
-  const polDevice = await prisma.policy.create({ data: { ...O, name: "POS device inspection procedure", pciRequirement: "9.5", version: "1.3", owner: ops, status: "Approved", lastReviewed: d(-60), nextReview: d(305), channels: { connect: [{ id: chPos.id }] }, locations: { connect: [{ id: site1.id }, { id: site2.id }] } } });
+  // Policies, linked to the requirements they cover
+  const covers = (numbers: string) => ({ connect: matchRequirements(numbers, reqs).ids.map((id) => ({ id })) });
+  const polInfosec = await prisma.policy.create({ data: { ...O, name: "Information security policy", requirements: covers("12.1"), version: `${3 + (v % 3)}.${v % 4}`, owner: sec, status: "Approved", lastReviewed: d(-120 + v * 4), nextReview: d(245 + v * 4), channels: { connect: [{ id: chPos.id }, { id: chWeb.id }, { id: chMoto.id }] } } });
+  const polAccess = await prisma.policy.create({ data: { ...O, name: "Access control policy", requirements: covers("7.1, 7.2, 8.1, 8.2, 8.3"), version: "3.0", owner: sec, status: "Approved", lastReviewed: d(-200), nextReview: d(30 - v * 4) } });
+  const polDevice = await prisma.policy.create({ data: { ...O, name: "POS device inspection procedure", requirements: covers("9.5"), version: "1.3", owner: ops, status: "Approved", lastReviewed: d(-60), nextReview: d(305), channels: { connect: [{ id: chPos.id }] }, locations: { connect: [{ id: site1.id }, { id: site2.id }] } } });
   const irOverdue = v % 2 === 0;
-  const polIr = await prisma.policy.create({ data: { ...O, name: "Incident response plan", pciRequirement: "12.10", version: "2.1", owner: lead, status: "Approved", lastReviewed: d(irOverdue ? -400 : -100), nextReview: d(irOverdue ? -35 : 265) } });
-  await prisma.policy.create({ data: { ...O, name: "Vendor management policy", pciRequirement: "12.8", version: "0.9", owner: fin, status: v % 4 === 3 ? "Approved" : "Draft" } });
+  const polIr = await prisma.policy.create({ data: { ...O, name: "Incident response plan", requirements: covers("12.10"), version: "2.1", owner: lead, status: "Approved", lastReviewed: d(irOverdue ? -400 : -100), nextReview: d(irOverdue ? -35 : 265) } });
+  const polVendor = await prisma.policy.create({ data: { ...O, name: "Vendor management policy", requirements: covers("12.8"), version: "0.9", owner: fin, status: v % 4 === 3 ? "Approved" : "Draft" } });
 
   // Projects
   const p2pePct = 20 + ((v * 17) % 75);
@@ -329,6 +334,41 @@ async function seedOrg(p: Profile, v: number, hash: string, extraUsers: { email:
     ],
   });
 
+  // An assessment in progress for the card-present channel: part answered, with evidence
+  const saq = reqs.filter((r) => r.saqTypes.includes(cPos.saq));
+  if (saq.length) {
+    const answered = Math.round(saq.length * (0.45 + (v % 5) * 0.1));
+    const evidenceFor = (n: string) =>
+      n.startsWith("9.5") ? polDevice : n.startsWith("12.10") ? polIr : n.startsWith("12.8") ? polVendor : n.startsWith("12.1.") ? polInfosec : /^[78]\./.test(n) ? polAccess : null;
+    await prisma.assessment.create({
+      data: {
+        ...O,
+        standardId: (await latestStandard())!.id,
+        name: `SAQ ${cPos.saq} ${new Date().getFullYear()}`,
+        type: cPos.saq,
+        assessor: lead,
+        periodStart: d(-60),
+        periodEnd: d(305),
+        channels: { connect: [{ id: chPos.id }] },
+        responses: {
+          create: saq.map((r, i) => {
+            if (i >= answered) return { requirementId: r.id };
+            const by = { updatedBy: `analyst@${p.key}.demo` };
+            if (r.number.startsWith("9.4.")) {
+              return { requirementId: r.id, ...by, status: "Not Applicable", justification: `No paper or electronic media with card data is kept at ${p.siteType.toLowerCase()} sites; terminals send card data straight to the processor.` };
+            }
+            if (i % 9 === 4) return { requirementId: r.id, ...by, status: "Not in Place", owner: sec, dueDate: d(30 + i) };
+            const policy = evidenceFor(r.number);
+            return {
+              requirementId: r.id, ...by, status: "In Place", owner: pick([sec, ops, lead], i), lastTested: d(-20 - i),
+              ...(policy ? { evidence: { create: [{ orgId: org.id, entityType: "policies", entityId: policy.id, addedBy: by.updatedBy }] } } : {}),
+            };
+          }),
+        },
+      },
+    });
+  }
+
   return org;
 }
 
@@ -343,13 +383,18 @@ async function main() {
     return;
   }
   const hash = await bcrypt.hash(DEMO_PASSWORD, 12);
+  const standard = await latestStandard();
+  const reqs: Req[] = standard
+    ? await prisma.requirement.findMany({ where: { standardId: standard.id }, select: { id: true, number: true, saqTypes: true }, orderBy: { position: "asc" } })
+    : [];
+  if (!reqs.length) console.log("The PCI DSS requirement list is not loaded (npm run db:standards), so policies get no requirement links and there are no assessments.");
 
   await prisma.user.create({ data: { email: "admin@scopelight.demo", name: "Platform Admin", role: "PLATFORM_ADMIN", passwordHash: hash } });
 
   for (const [i, profile] of PROFILES.entries()) {
     // The read-only QSA login is attached to the first organisation.
     const extra = i === 0 ? [{ email: "qsa@auditco.demo", name: "Alex Morgan (QSA)", role: "AUDITOR" as const }] : [];
-    const org = await seedOrg(profile, i, hash, extra);
+    const org = await seedOrg(profile, i, hash, reqs, extra);
     console.log(`Seeded ${org.name} (merchant@${profile.key}.demo)`);
   }
 

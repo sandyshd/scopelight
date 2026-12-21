@@ -118,9 +118,14 @@ export async function loadStandardFile(file: string): Promise<LoadResult> {
         create: { name: std.name, version: std.version, published: std.published, dataHash },
         update: { published: std.published, dataHash },
       });
-      // Requirements dropped from the file go too. Once responses link to requirements, the
-      // foreign key stops a linked requirement being deleted and the whole load rolls back.
-      const gone = await tx.requirement.deleteMany({ where: { standardId: standard.id, number: { notIn: std.requirements.map((r) => r.number) } } });
+      // Requirements dropped from the file go too, unless an assessment has answered them:
+      // then the whole load rolls back rather than lose those answers.
+      const dropped = { standardId: standard.id, number: { notIn: std.requirements.map((r) => r.number) } };
+      const answered = await tx.requirement.findMany({ where: { ...dropped, responses: { some: {} } }, select: { number: true } });
+      if (answered.length) {
+        throw new Error(`${label}: ${answered.map((r) => r.number).join(", ")} left the data file but assessments have answered them`);
+      }
+      const gone = await tx.requirement.deleteMany({ where: dropped });
       for (const r of std.requirements) {
         const row = {
           principal: r.principal,

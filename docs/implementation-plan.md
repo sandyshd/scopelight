@@ -20,7 +20,7 @@ The phases are in build order and mix both parts. Every phase ends with the READ
 ### What the app does today
 
 - Compliance scoring is hard-coded in `complianceStatus()` in [server/src/lib/complianceStatus.ts](../server/src/lib/complianceStatus.ts) as the 12 areas carried over from the legacy application.
-- Policies hold PCI DSS requirement numbers as free text, so the app can't tell a merchant which requirements apply to them or which ones are covered.
+- The app holds the PCI DSS v4.0.1 requirement list with the SAQs that include each requirement. Policies link to the requirements they cover, and assessments record an answer and evidence for each requirement in an SAQ or ROC.
 - There are no AI features yet.
 
 ### Rules for every AI feature
@@ -39,7 +39,7 @@ The phases are in build order and mix both parts. Every phase ends with the READ
 |---|---|---|---|---|---|
 | 0 | Both | Tests, CI and small refactors the later phases rely on | 1 wk | – | Done |
 | 1 | 2 (PCI) | The PCI DSS v4.0.1 requirement list, with SAQ mappings | 1–1.5 wk | 0 | Done |
-| 2 | 2 (PCI) | Assessments: a response and evidence for each requirement, Excel export | 2 wk | 1 | Not started |
+| 2 | 2 (PCI) | Assessments: a response and evidence for each requirement, Excel export | 2 wk | 1 | Done |
 | 3 | 1 (AI) | AI groundwork: per-organisation opt-in, card-number guard, usage caps | 1 wk | 0 | Not started |
 | 4 | 1 (AI) | Evidence reader and smart import | 1–1.5 wk | 3 | Not started |
 | 5 | 2 (PCI) | Dashboard driven by a rule file | 1 wk | 1 | Not started |
@@ -109,6 +109,8 @@ Still to do: the Prioritized Approach milestones are empty in the data file. Add
 - **Seed data:** one assessment in progress for each demo organisation.
 
 **Done when:** a merchant admin can complete a whole SAQ in the app and export it.
+
+Built differently from the plan: Not Tested is also allowed in both SAQ D questionnaires, because the v4.0.1 SAQs allow it there. A ROC covers every requirement except those for service providers only (decision 5).
 
 ## Phase 3: AI groundwork (Part 1)
 

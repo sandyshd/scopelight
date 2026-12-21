@@ -237,12 +237,12 @@ The seed creates 12 sample merchant organisations with fictional data. The passw
 
 | Email | Role |
 |---|---|
-| merchant@barclays.demo | Merchant admin |
-| analyst@barclays.demo | Merchant user |
+| merchant@wexmoor.demo | Merchant admin |
+| analyst@wexmoor.demo | Merchant user |
 | qsa@auditco.demo | Auditor (read only) |
 | admin@scopelight.demo | Platform admin (select a merchant first) |
 
-Each organisation has its own `merchant@<key>.demo` and `analyst@<key>.demo` accounts, for example `merchant@vodafone.demo`, and an SAQ B-IP assessment in progress for its card-present channel. To reset the demo data: `cd server && npx tsx prisma/seed.ts --reset`.
+Each organisation has its own `merchant@<key>.demo` and `analyst@<key>.demo` accounts, for example `merchant@corvane.demo`, and an SAQ B-IP assessment in progress for its card-present channel. To reset the demo data: `cd server && npx tsx prisma/seed.ts --reset`.
 
 ---
 

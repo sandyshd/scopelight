@@ -150,7 +150,7 @@ URL="https://$(az_ containerapp show -g "$RG" -n "$APP" --query properties.confi
 cat <<DONE
 
 Deployed: $URL
-Sign in as merchant@barclays.demo (or analyst@barclays.demo, qsa@auditco.demo, admin@scopelight.demo)
+Sign in as merchant@wexmoor.demo (or analyst@wexmoor.demo, qsa@auditco.demo, admin@scopelight.demo)
 Demo password: $DEMO_PASSWORD
 The first request after the app has been idle takes 20-40 seconds while it starts.
 App log: az containerapp logs show -g $RG -n $APP --follow

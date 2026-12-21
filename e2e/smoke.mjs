@@ -56,7 +56,7 @@ async function choose(p, label, option, within = p) {
 }
 
 // Merchant admin journey
-const p = await signIn("merchant@barclays.demo", { shot: "login.png" });
+const p = await signIn("merchant@wexmoor.demo", { shot: "login.png" });
 await step("dashboard loads with 12 areas", async () => {
   await p.waitForSelector("text=Compliance by area");
   await p.waitForSelector(".area-row");
@@ -129,7 +129,7 @@ await step("search the risk register", async () => {
   await p.waitForSelector(`table >> text=${riskName}`);
 });
 await step("bulk upload assets from CSV", async () => {
-  const csv = `Asset name,Asset type,Location,P2PE capable\nE2E PIN pad A ${stamp},PIN pad,Branch 014 - Canary Wharf,Yes\nE2E PIN pad B ${stamp},PIN pad,Branch 027 - Leeds Briggate,No\n`;
+  const csv = `Asset name,Asset type,Location,P2PE capable\nE2E PIN pad A ${stamp},PIN pad,Branch 014 - Holborn,Yes\nE2E PIN pad B ${stamp},PIN pad,Branch 027 - Leeds Briggate,No\n`;
   fs.writeFileSync(tmp("e2e-assets.csv"), csv);
   await p.goto(BASE + "/r/assets/upload");
   await p.click("button:has-text('I already have a file')");
@@ -237,7 +237,7 @@ await step("audit trail shows the changes", async () => {
 });
 await step("users page lists accounts", async () => {
   await p.click("nav >> text=Users and access");
-  await p.waitForSelector("text=analyst@barclays.demo");
+  await p.waitForSelector("text=analyst@wexmoor.demo");
   await shot(p, "users.png");
 });
 await step("dark mode", async () => {

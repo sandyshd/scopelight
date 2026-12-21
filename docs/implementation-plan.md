@@ -19,9 +19,8 @@ The phases are in build order and mix both parts. Every phase ends with the READ
 
 ### What the app does today
 
-- Compliance scoring is hard-coded in [server/src/routes/dashboard.ts](../server/src/routes/dashboard.ts) as the 12 areas carried over from the legacy application.
+- Compliance scoring is hard-coded in `complianceStatus()` in [server/src/lib/complianceStatus.ts](../server/src/lib/complianceStatus.ts) as the 12 areas carried over from the legacy application.
 - Policies hold PCI DSS requirement numbers as free text, so the app can't tell a merchant which requirements apply to them or which ones are covered.
-- `SAQ_TYPES` in [shared/entities.ts](../shared/entities.ts) is missing SPoC, one of the v4.0.1 SAQs.
 - There are no AI features yet.
 
 ### Rules for every AI feature
@@ -38,8 +37,8 @@ The phases are in build order and mix both parts. Every phase ends with the READ
 
 | Phase | Part | What you get | Size | Needs | Status |
 |---|---|---|---|---|---|
-| 0 | Both | Tests, CI and small refactors the later phases rely on | 1 wk | – | Not started |
-| 1 | 2 (PCI) | The PCI DSS v4.0.1 requirement list, with SAQ mappings | 1–1.5 wk | 0 | Not started |
+| 0 | Both | Tests, CI and small refactors the later phases rely on | 1 wk | – | Done |
+| 1 | 2 (PCI) | The PCI DSS v4.0.1 requirement list, with SAQ mappings | 1–1.5 wk | 0 | In progress |
 | 2 | 2 (PCI) | Assessments: a response and evidence for each requirement, Excel export | 2 wk | 1 | Not started |
 | 3 | 1 (AI) | AI groundwork: per-organisation opt-in, card-number guard, usage caps | 1 wk | 0 | Not started |
 | 4 | 1 (AI) | Evidence reader and smart import | 1–1.5 wk | 3 | Not started |

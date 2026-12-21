@@ -1,0 +1,3798 @@
+{
+  "name": "PCI DSS",
+  "version": "4.0.1",
+  "published": "2024-06",
+  "sources": [
+    {
+      "title": "Payment Card Industry Data Security Standard: Requirements and Testing Procedures v4.0.1",
+      "revision": "June 2024",
+      "url": "https://www.pcisecuritystandards.org/document_library/"
+    },
+    {
+      "title": "PCI DSS v4.0.1 Self-Assessment Questionnaire A",
+      "revision": "Revision 1, January 2025",
+      "url": "https://www.pcisecuritystandards.org/document_library/"
+    },
+    {
+      "title": "PCI DSS v4.0.1 Self-Assessment Questionnaire A-EP",
+      "revision": "October 2024",
+      "url": "https://www.pcisecuritystandards.org/document_library/"
+    },
+    {
+      "title": "PCI DSS v4.0.1 Self-Assessment Questionnaire B",
+      "revision": "October 2024",
+      "url": "https://www.pcisecuritystandards.org/document_library/"
+    },
+    {
+      "title": "PCI DSS v4.0.1 Self-Assessment Questionnaire B-IP",
+      "revision": "October 2024",
+      "url": "https://www.pcisecuritystandards.org/document_library/"
+    },
+    {
+      "title": "PCI DSS v4.0.1 Self-Assessment Questionnaire C",
+      "revision": "October 2024",
+      "url": "https://www.pcisecuritystandards.org/document_library/"
+    },
+    {
+      "title": "PCI DSS v4.0.1 Self-Assessment Questionnaire C-VT",
+      "revision": "October 2024",
+      "url": "https://www.pcisecuritystandards.org/document_library/"
+    },
+    {
+      "title": "PCI DSS v4.0.1 Self-Assessment Questionnaire P2PE",
+      "revision": "October 2024",
+      "url": "https://www.pcisecuritystandards.org/document_library/"
+    },
+    {
+      "title": "PCI DSS v4.0.1 Self-Assessment Questionnaire SPoC",
+      "revision": "October 2024",
+      "url": "https://www.pcisecuritystandards.org/document_library/"
+    },
+    {
+      "title": "PCI DSS v4.0.1 Self-Assessment Questionnaire D-Merchant",
+      "revision": "October 2024",
+      "url": "https://www.pcisecuritystandards.org/document_library/"
+    },
+    {
+      "title": "PCI DSS v4.0.1 Self-Assessment Questionnaire D-Service Provider",
+      "revision": "Revision 2, January 2025",
+      "url": "https://www.pcisecuritystandards.org/document_library/"
+    }
+  ],
+  "requirements": [
+    {
+      "number": "1.1.1",
+      "summary": "Network security policies and procedures are documented, current, in use and known to the people affected",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "1.1.2",
+      "summary": "Roles and responsibilities for network security controls are documented, assigned and understood",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "1.2.1",
+      "summary": "Rule set standards for network security controls are defined, put in place and kept up",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "1.2.2",
+      "summary": "Every change to network connections and to network security control settings goes through change control",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "1.2.3",
+      "summary": "A current network diagram shows every connection into the cardholder data environment, wireless included",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "B-IP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "1.2.4",
+      "summary": "A current data-flow diagram shows how account data moves across systems and networks",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "1.2.5",
+      "summary": "Every allowed service, protocol and port is identified, approved and has a business reason",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "B-IP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "1.2.6",
+      "summary": "Insecure services, protocols and ports in use have extra security features that reduce their risk",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "B-IP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "1.2.7",
+      "summary": "Network security control configurations are reviewed every six months to confirm they are still relevant and effective",
+      "appliesTo": "both",
+      "frequency": "Every 6 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "1.2.8",
+      "summary": "Network security control configuration files are protected and match the running configuration",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "1.3.1",
+      "summary": "Inbound traffic to the cardholder data environment is limited to what is needed; everything else is denied",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "B-IP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "1.3.2",
+      "summary": "Outbound traffic from the cardholder data environment is limited to what is needed; everything else is denied",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "B-IP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "1.3.3",
+      "summary": "Network security controls sit between every wireless network and the cardholder data environment, denying wireless traffic by default",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "B-IP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "1.4.1",
+      "summary": "Network security controls separate trusted networks from untrusted ones",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "1.4.2",
+      "summary": "Inbound traffic from untrusted networks only reaches authorised public services or answers traffic started inside",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "1.4.3",
+      "summary": "Anti-spoofing controls detect and block forged source IP addresses",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "B-IP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "1.4.4",
+      "summary": "Systems that store cardholder data cannot be reached directly from untrusted networks",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "1.4.5",
+      "summary": "Internal IP addresses and routing details are only disclosed to authorised parties",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "1.5.1",
+      "summary": "Devices that connect to both untrusted networks and the cardholder data environment have security controls users cannot change",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "2.1.1",
+      "summary": "Secure configuration policies and procedures are documented, current, in use and known to the people affected",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "2.1.2",
+      "summary": "Roles and responsibilities for secure configuration are documented, assigned and understood",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "2.2.1",
+      "summary": "Hardening standards cover every system component, address known vulnerabilities and follow industry or vendor guidance",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "2.2.2",
+      "summary": "Vendor default accounts have their passwords changed, or are removed or disabled if not used",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "B-IP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "2.2.3",
+      "summary": "System components run one primary function, or functions with different security levels are isolated",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "2.2.4",
+      "summary": "Only necessary services, protocols, daemons and functions are enabled; the rest are removed or disabled",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "2.2.5",
+      "summary": "Any insecure services, protocols or daemons have a documented business reason and extra security features",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "2.2.6",
+      "summary": "System security parameters are set to prevent misuse",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "2.2.7",
+      "summary": "All non-console administrative access is encrypted with strong cryptography",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "B-IP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "2.3.1",
+      "summary": "Wireless vendor defaults, such as default keys and passwords, are changed or confirmed secure at installation",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "B-IP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "2.3.2",
+      "summary": "Wireless encryption keys are changed when someone who knows them leaves and when a key may be compromised",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "B-IP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.1.1",
+      "summary": "Account data protection policies and procedures are documented, current, in use and known to the people affected",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "B",
+        "B-IP",
+        "C",
+        "C-VT",
+        "P2PE",
+        "SPoC",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.1.2",
+      "summary": "Roles and responsibilities for protecting stored account data are documented, assigned and understood",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.2.1",
+      "summary": "Retention and disposal policies keep stored account data to the minimum and delete it when no longer needed",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "P2PE",
+        "SPoC",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.3.1",
+      "summary": "Sensitive authentication data is not kept after authorisation, even encrypted",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "B",
+        "B-IP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.3.1.1",
+      "summary": "Full track data is not kept after authorisation",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "B",
+        "B-IP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.3.1.2",
+      "summary": "The card verification code is not kept after authorisation",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "B",
+        "B-IP",
+        "C",
+        "C-VT",
+        "P2PE",
+        "SPoC",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.3.1.3",
+      "summary": "PINs and PIN blocks are not kept after authorisation",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "B",
+        "B-IP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.3.2",
+      "summary": "Sensitive authentication data stored electronically before authorisation is encrypted with strong cryptography",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.3.3",
+      "summary": "Issuers that store sensitive authentication data keep only what their issuing business needs and protect it",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.4.1",
+      "summary": "Displayed PANs are masked to at most the BIN and last four digits unless someone has a business need to see more",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "B",
+        "B-IP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.4.2",
+      "summary": "Remote-access tools stop PAN being copied or moved except by people with documented authorisation",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.5.1",
+      "summary": "PAN is unreadable wherever it is stored, using hashing, truncation, tokens or strong encryption",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.5.1.1",
+      "summary": "Hashes that make PAN unreadable are keyed cryptographic hashes of the whole PAN, with managed keys",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.5.1.2",
+      "summary": "Disk- or partition-level encryption is only used to protect PAN on removable media, or with another protection in place",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.5.1.3",
+      "summary": "Where disk-level encryption protects PAN, its access and keys are managed separately from operating system access",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.6.1",
+      "summary": "Procedures protect the keys that secure stored account data, limiting custodians and storage locations",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.6.1.1",
+      "summary": "Service providers document their cryptographic architecture for protecting stored account data",
+      "appliesTo": "service provider",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.6.1.2",
+      "summary": "Secret and private keys are always stored encrypted, in a secure cryptographic device, or as split components",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.6.1.3",
+      "summary": "Access to cleartext key components is limited to the fewest custodians possible",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.6.1.4",
+      "summary": "Cryptographic keys are stored in as few places as possible",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.7.1",
+      "summary": "Key management procedures cover generating strong keys",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.7.2",
+      "summary": "Key management procedures cover distributing keys securely",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.7.3",
+      "summary": "Key management procedures cover storing keys securely",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.7.4",
+      "summary": "Keys are changed at the end of their cryptoperiod",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.7.5",
+      "summary": "Keys are retired, replaced or destroyed when their cryptoperiod ends, their integrity is weakened, or compromise is suspected",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.7.6",
+      "summary": "Manual cleartext key operations use split knowledge and dual control",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.7.7",
+      "summary": "Key management procedures prevent unauthorised substitution of keys",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.7.8",
+      "summary": "Key custodians formally acknowledge their responsibilities",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "3.7.9",
+      "summary": "Service providers that share keys with customers give them guidance on handling those keys securely",
+      "appliesTo": "service provider",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "4.1.1",
+      "summary": "Policies and procedures for protecting data in transit are documented, current, in use and known to the people affected",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "4.1.2",
+      "summary": "Roles and responsibilities for protecting data in transit are documented, assigned and understood",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "4.2.1",
+      "summary": "PAN sent over open, public networks is protected with strong cryptography and trusted, valid certificates",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "B-IP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "4.2.1.1",
+      "summary": "An inventory is kept of the trusted keys and certificates that protect PAN in transit",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "4.2.1.2",
+      "summary": "Wireless networks that carry PAN or connect to the cardholder data environment use strong cryptography",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "4.2.2",
+      "summary": "PAN sent through end-user messaging is protected with strong cryptography",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "5.1.1",
+      "summary": "Anti-malware policies and procedures are documented, current, in use and known to the people affected",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "5.1.2",
+      "summary": "Roles and responsibilities for anti-malware activities are documented, assigned and understood",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "5.2.1",
+      "summary": "Anti-malware runs on every system component except those assessed as not at risk",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "5.2.2",
+      "summary": "The anti-malware solution detects and removes, blocks or contains all known types of malware",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "5.2.3",
+      "summary": "Systems judged not at risk from malware are listed and re-evaluated periodically",
+      "appliesTo": "both",
+      "frequency": "Periodic",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "5.2.3.1",
+      "summary": "A targeted risk analysis sets how often systems judged not at risk from malware are re-evaluated",
+      "appliesTo": "both",
+      "frequency": "Set by targeted risk analysis",
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "5.3.1",
+      "summary": "The anti-malware solution updates itself automatically",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "5.3.2",
+      "summary": "The anti-malware solution scans periodically and in real time, or analyses behaviour continuously",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "5.3.2.1",
+      "summary": "A targeted risk analysis sets how often periodic malware scans run",
+      "appliesTo": "both",
+      "frequency": "Set by targeted risk analysis",
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "5.3.3",
+      "summary": "Removable media is scanned for malware when it is connected, or monitored by behavioural analysis",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "5.3.4",
+      "summary": "Anti-malware audit logs are turned on and kept as Requirement 10.5.1 requires",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "5.3.5",
+      "summary": "Users cannot disable or change anti-malware, except with time-limited management approval",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "5.4.1",
+      "summary": "Processes and automated controls detect phishing and protect staff from it",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "6.1.1",
+      "summary": "Secure systems and software policies and procedures are documented, current, in use and known to the people affected",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "6.1.2",
+      "summary": "Roles and responsibilities for secure systems and software are documented, assigned and understood",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "6.2.1",
+      "summary": "Bespoke and custom software is built securely, following industry practice and PCI DSS",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "6.2.2",
+      "summary": "Developers of bespoke and custom software get secure-development training every 12 months",
+      "appliesTo": "both",
+      "frequency": "Every 12 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "6.2.3",
+      "summary": "Bespoke and custom software is reviewed for coding vulnerabilities before release",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "6.2.3.1",
+      "summary": "Manual code reviews are done by someone other than the author and approved by management before release",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "6.2.4",
+      "summary": "Developers use techniques that prevent or reduce common software attacks in bespoke and custom software",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "6.3.1",
+      "summary": "New security vulnerabilities are identified from recognised sources and given a risk ranking",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "B-IP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "6.3.2",
+      "summary": "An inventory is kept of bespoke and custom software and the third-party components it uses",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "6.3.3",
+      "summary": "Security patches are installed, with critical ones within a month of release",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "B-IP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "6.4.1",
+      "summary": "Public-facing web applications are protected against known attacks, through regular reviews or an automated solution",
+      "appliesTo": "both",
+      "frequency": "Every 12 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "6.4.2",
+      "summary": "An automated solution in front of public-facing web applications detects and blocks web attacks continuously",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "6.4.3",
+      "summary": "Every payment page script running in the customer's browser is authorised, checked for integrity and listed",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "6.5.1",
+      "summary": "Production changes follow procedures covering reason, security impact, approval, testing and back-out",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "6.5.2",
+      "summary": "After a significant change, the relevant PCI DSS requirements are confirmed on new or changed systems",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "6.5.3",
+      "summary": "Pre-production environments are kept separate from production, with access controls",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "6.5.4",
+      "summary": "Production and pre-production duties are separated so only reviewed and approved changes are deployed",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "6.5.5",
+      "summary": "Live PANs are not used in pre-production unless that environment is in scope and fully protected",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "6.5.6",
+      "summary": "Test data and test accounts are removed before a system goes into production",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "7.1.1",
+      "summary": "Access control policies and procedures are documented, current, in use and known to the people affected",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "7.1.2",
+      "summary": "Roles and responsibilities for access control are documented, assigned and understood",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "7.2.1",
+      "summary": "An access control model grants access by business need, job role and least privilege",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "7.2.2",
+      "summary": "Users, including privileged users, get access based on their job and the least privilege it needs",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "B",
+        "B-IP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "7.2.3",
+      "summary": "Required privileges are approved by authorised people",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "7.2.4",
+      "summary": "User accounts and their access, including vendor accounts, are reviewed every six months",
+      "appliesTo": "both",
+      "frequency": "Every 6 months",
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "7.2.5",
+      "summary": "Application and system accounts get only the least privilege they need",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "7.2.5.1",
+      "summary": "Access by application and system accounts is reviewed at a frequency set by targeted risk analysis",
+      "appliesTo": "both",
+      "frequency": "Set by targeted risk analysis",
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "7.2.6",
+      "summary": "Queries against stored cardholder data go through role-based applications; only administrators query directly",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "7.3.1",
+      "summary": "An access control system restricts access by need to know across all system components",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "7.3.2",
+      "summary": "The access control system enforces permissions based on job classification and function",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "7.3.3",
+      "summary": "The access control system denies everything by default",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.1.1",
+      "summary": "Identification and authentication policies and procedures are documented, current, in use and known to the people affected",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "B-IP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.1.2",
+      "summary": "Roles and responsibilities for identification and authentication are documented, assigned and understood",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.2.1",
+      "summary": "Every user has a unique ID before getting access to systems or cardholder data",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.2.2",
+      "summary": "Shared, group or generic IDs are only used by exception, with approval and individual accountability",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "B-IP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.2.3",
+      "summary": "Service providers with remote access to customer premises use different credentials for each customer",
+      "appliesTo": "service provider",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.2.4",
+      "summary": "Adding, removing and changing user IDs and credentials is approved and limited to the documented privileges",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.2.5",
+      "summary": "Access for people who leave is revoked immediately",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.2.6",
+      "summary": "User accounts inactive for 90 days are removed or disabled",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.2.7",
+      "summary": "Third-party remote access accounts are enabled only when needed and their use is monitored",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "B-IP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.2.8",
+      "summary": "Sessions idle for more than 15 minutes require the user to authenticate again",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.3.1",
+      "summary": "All user and administrator access is authenticated with a password, token or biometric",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "C",
+        "C-VT",
+        "SPoC",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.3.2",
+      "summary": "Authentication factors are made unreadable with strong cryptography in transit and in storage",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.3.3",
+      "summary": "A user's identity is checked before any authentication factor is changed",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.3.4",
+      "summary": "Accounts lock after at most 10 failed attempts, for at least 30 minutes or until identity is confirmed",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.3.5",
+      "summary": "Passwords are unique when first set or reset and must be changed at first use",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.3.6",
+      "summary": "Passwords are at least 12 characters and contain both letters and numbers",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.3.7",
+      "summary": "A new password cannot match any of the user's last four",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.3.8",
+      "summary": "Authentication policies and procedures are documented and shared with all users",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.3.9",
+      "summary": "Where a password is the only factor, it is changed every 90 days or access is analysed dynamically",
+      "appliesTo": "both",
+      "frequency": "Every 90 days",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.3.10",
+      "summary": "Service providers give customers guidance on changing passwords when passwords are the only factor",
+      "appliesTo": "service provider",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.3.10.1",
+      "summary": "Service providers make customer passwords change every 90 days, or analyse access dynamically, when passwords are the only factor",
+      "appliesTo": "service provider",
+      "frequency": "Every 90 days",
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.3.11",
+      "summary": "Tokens, smart cards and certificates belong to one user and only that user can use them",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.4.1",
+      "summary": "Multi-factor authentication is required for administrators' non-console access to the cardholder data environment",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.4.2",
+      "summary": "Multi-factor authentication is required for all non-console access to the cardholder data environment",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.4.3",
+      "summary": "Multi-factor authentication is required for remote access from outside the network that could affect the cardholder data environment",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "B-IP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.5.1",
+      "summary": "Multi-factor authentication resists replay, cannot be bypassed and needs at least two different factor types",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.6.1",
+      "summary": "Interactive logins with system or application accounts are only allowed by exception and are attributable to a person",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.6.2",
+      "summary": "Passwords for system and application accounts that allow interactive login are not hard-coded",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "8.6.3",
+      "summary": "System and application account passwords are changed periodically and are complex enough",
+      "appliesTo": "both",
+      "frequency": "Set by targeted risk analysis",
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.1.1",
+      "summary": "Physical security policies and procedures are documented, current, in use and known to the people affected",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "B-IP",
+        "C",
+        "C-VT",
+        "P2PE",
+        "SPoC",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.1.2",
+      "summary": "Roles and responsibilities for physical security are documented, assigned and understood",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.2.1",
+      "summary": "Facility entry controls restrict physical access to systems in the cardholder data environment",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.2.1.1",
+      "summary": "Entry to sensitive areas is monitored by cameras or access control systems, with the records kept",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.2.2",
+      "summary": "Publicly accessible network jacks are restricted",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "B-IP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.2.3",
+      "summary": "Physical access to wireless access points, network hardware and telecom lines is restricted",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.2.4",
+      "summary": "Consoles in sensitive areas are locked when not in use",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.3.1",
+      "summary": "Procedures authorise, change and revoke staff physical access to the cardholder data environment",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.3.1.1",
+      "summary": "Staff access to sensitive areas is based on job role and revoked immediately when they leave",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.3.2",
+      "summary": "Visitors are authorised, escorted and identified with a badge that expires",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.3.3",
+      "summary": "Visitor badges are handed back or deactivated before visitors leave or when they expire",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.3.4",
+      "summary": "A visitor log records each visit and is kept for at least three months",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.4.1",
+      "summary": "All media with cardholder data is physically secured",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "B",
+        "B-IP",
+        "C",
+        "C-VT",
+        "P2PE",
+        "SPoC",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.4.1.1",
+      "summary": "Offline backups with cardholder data are stored somewhere secure",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "B",
+        "B-IP",
+        "C",
+        "C-VT",
+        "P2PE",
+        "SPoC",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.4.1.2",
+      "summary": "The security of offline backup locations is reviewed every 12 months",
+      "appliesTo": "both",
+      "frequency": "Every 12 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.4.2",
+      "summary": "Media with cardholder data is classified by how sensitive the data is",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "B",
+        "B-IP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.4.3",
+      "summary": "Media sent off site is logged, sent by trackable courier and its tracking logs are kept",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "B",
+        "B-IP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.4.4",
+      "summary": "Management approves every movement of media with cardholder data off site",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "B",
+        "B-IP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.4.5",
+      "summary": "Inventory logs are kept for all electronic media with cardholder data",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.4.5.1",
+      "summary": "Electronic media with cardholder data is inventoried every 12 months",
+      "appliesTo": "both",
+      "frequency": "Every 12 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.4.6",
+      "summary": "Paper records with cardholder data are shredded, burned or pulped when no longer needed",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "B",
+        "B-IP",
+        "C",
+        "C-VT",
+        "P2PE",
+        "SPoC",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.4.7",
+      "summary": "Electronic media with cardholder data is destroyed or wiped unrecoverably when no longer needed",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.5.1",
+      "summary": "Card-reading POI devices are protected against tampering and substitution",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "B",
+        "B-IP",
+        "C",
+        "P2PE",
+        "SPoC",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.5.1.1",
+      "summary": "An up-to-date list of POI devices records make, model, location and serial number",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "B",
+        "B-IP",
+        "C",
+        "P2PE",
+        "SPoC",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.5.1.2",
+      "summary": "POI devices are inspected periodically for tampering or substitution",
+      "appliesTo": "both",
+      "frequency": "Periodic",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "B",
+        "B-IP",
+        "C",
+        "P2PE",
+        "SPoC",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.5.1.2.1",
+      "summary": "A targeted risk analysis sets how often and how POI devices are inspected",
+      "appliesTo": "both",
+      "frequency": "Set by targeted risk analysis",
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "9.5.1.3",
+      "summary": "Staff working with POI devices are trained to spot tampering and to verify repair staff",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "B",
+        "B-IP",
+        "C",
+        "P2PE",
+        "SPoC",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.1.1",
+      "summary": "Logging and monitoring policies and procedures are documented, current, in use and known to the people affected",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.1.2",
+      "summary": "Roles and responsibilities for logging and monitoring are documented, assigned and understood",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.2.1",
+      "summary": "Audit logs are turned on for all system components and cardholder data",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.2.1.1",
+      "summary": "Audit logs record every individual's access to cardholder data",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.2.1.2",
+      "summary": "Audit logs record everything done by anyone with administrative access",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.2.1.3",
+      "summary": "Audit logs record every access to the audit logs themselves",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.2.1.4",
+      "summary": "Audit logs record every invalid logical access attempt",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.2.1.5",
+      "summary": "Audit logs record changes to accounts and credentials, including new accounts and privilege elevation",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.2.1.6",
+      "summary": "Audit logs record when logs are started, stopped, paused or created",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.2.1.7",
+      "summary": "Audit logs record the creation and deletion of system-level objects",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.2.2",
+      "summary": "Each logged event records who, what, when, whether it succeeded, where it came from and what it affected",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.3.1",
+      "summary": "Read access to audit logs is limited to people who need it for their job",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.3.2",
+      "summary": "Audit log files are protected from changes",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.3.3",
+      "summary": "Audit logs are backed up promptly to a central log server or hard-to-change media",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.3.4",
+      "summary": "File integrity monitoring alerts on any change to existing log data",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.4.1",
+      "summary": "Security events and logs of critical and in-scope systems are reviewed daily",
+      "appliesTo": "both",
+      "frequency": "Daily",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.4.1.1",
+      "summary": "Audit log reviews are automated",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.4.2",
+      "summary": "Logs of all other system components are reviewed periodically",
+      "appliesTo": "both",
+      "frequency": "Periodic",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.4.2.1",
+      "summary": "A targeted risk analysis sets how often other system logs are reviewed",
+      "appliesTo": "both",
+      "frequency": "Set by targeted risk analysis",
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.4.3",
+      "summary": "Exceptions and anomalies found in log reviews are addressed",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.5.1",
+      "summary": "Audit logs are kept for at least 12 months, with the latest three months immediately available",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.6.1",
+      "summary": "System clocks are synchronised with time-synchronisation technology",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.6.2",
+      "summary": "Systems get correct, consistent time from designated time servers",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.6.3",
+      "summary": "Time data is protected and changes to time settings are logged and reviewed",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.7.1",
+      "summary": "Service providers detect, alert on and address failures of critical security control systems promptly",
+      "appliesTo": "service provider",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.7.2",
+      "summary": "Failures of critical security control systems are detected, alerted on and dealt with promptly",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "10.7.3",
+      "summary": "Failures of critical security control systems are responded to promptly: restored, documented, analysed and prevented",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "11.1.1",
+      "summary": "Security testing policies and procedures are documented, current, in use and known to the people affected",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "11.1.2",
+      "summary": "Roles and responsibilities for security testing are documented, assigned and understood",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "11.2.1",
+      "summary": "Authorised and rogue wireless access points are detected and identified every three months",
+      "appliesTo": "both",
+      "frequency": "Every 3 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "11.2.2",
+      "summary": "An inventory of authorised wireless access points is kept, with a business reason for each",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "11.3.1",
+      "summary": "Internal vulnerability scans run every three months, with high-risk and critical findings fixed and rescanned",
+      "appliesTo": "both",
+      "frequency": "Every 3 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "11.3.1.1",
+      "summary": "Lower-risk vulnerabilities from internal scans are addressed according to a targeted risk analysis",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "11.3.1.2",
+      "summary": "Internal vulnerability scans are authenticated, with sufficient privileges",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "11.3.1.3",
+      "summary": "Internal vulnerability scans run after any significant change, with high-risk and critical findings fixed",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "11.3.2",
+      "summary": "An Approved Scanning Vendor runs external vulnerability scans every three months, with passing results",
+      "appliesTo": "both",
+      "frequency": "Every 3 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "B-IP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "11.3.2.1",
+      "summary": "External vulnerability scans run after any significant change, fixing findings scored CVSS 4.0 or higher",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "11.4.1",
+      "summary": "A documented penetration testing methodology covers the whole cardholder data environment perimeter and critical systems",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "11.4.2",
+      "summary": "Internal penetration tests run every 12 months and after significant changes",
+      "appliesTo": "both",
+      "frequency": "Every 12 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "11.4.3",
+      "summary": "External penetration tests run every 12 months and after significant changes",
+      "appliesTo": "both",
+      "frequency": "Every 12 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "11.4.4",
+      "summary": "Exploitable weaknesses found in penetration tests are fixed by risk and retested",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "11.4.5",
+      "summary": "Where segmentation is used, it is penetration tested every 12 months and after changes to it",
+      "appliesTo": "both",
+      "frequency": "Every 12 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "B-IP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "11.4.6",
+      "summary": "Service providers penetration test their segmentation controls every six months and after changes",
+      "appliesTo": "service provider",
+      "frequency": "Every 6 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "11.4.7",
+      "summary": "Multi-tenant service providers support their customers' external penetration testing",
+      "appliesTo": "service provider",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "11.5.1",
+      "summary": "Intrusion detection or prevention monitors traffic at the cardholder data environment perimeter and critical points",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "11.5.1.1",
+      "summary": "Service providers' intrusion detection catches and addresses covert malware communication channels",
+      "appliesTo": "service provider",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "11.5.2",
+      "summary": "Change detection alerts on unauthorised changes to critical files and compares them weekly",
+      "appliesTo": "both",
+      "frequency": "Weekly",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "11.6.1",
+      "summary": "Changes to payment page HTTP headers and scripts are detected and alerted on, at least weekly",
+      "appliesTo": "both",
+      "frequency": "Weekly, or set by targeted risk analysis",
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.1.1",
+      "summary": "An overall information security policy is set up, published, kept current and shared with staff and relevant vendors",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "B",
+        "B-IP",
+        "C",
+        "C-VT",
+        "P2PE",
+        "SPoC",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.1.2",
+      "summary": "The information security policy is reviewed every 12 months and updated as risks change",
+      "appliesTo": "both",
+      "frequency": "Every 12 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "B",
+        "B-IP",
+        "C",
+        "C-VT",
+        "P2PE",
+        "SPoC",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.1.3",
+      "summary": "The security policy sets out everyone's security roles, and staff acknowledge their responsibilities",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "B",
+        "B-IP",
+        "C",
+        "P2PE",
+        "SPoC",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.1.4",
+      "summary": "A CISO or other knowledgeable executive is formally responsible for information security",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.2.1",
+      "summary": "Acceptable use policies for end-user technologies are documented and followed",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.3.1",
+      "summary": "Each targeted risk analysis the standard asks for is documented and reviewed every 12 months",
+      "appliesTo": "both",
+      "frequency": "Every 12 months",
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.3.2",
+      "summary": "Each requirement met with the customized approach has a targeted risk analysis, renewed every 12 months",
+      "appliesTo": "both",
+      "frequency": "Every 12 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": []
+    },
+    {
+      "number": "12.3.3",
+      "summary": "The cipher suites and protocols in use are inventoried and reviewed every 12 months",
+      "appliesTo": "both",
+      "frequency": "Every 12 months",
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.3.4",
+      "summary": "Hardware and software in use are reviewed every 12 months for vendor support and end-of-life plans",
+      "appliesTo": "both",
+      "frequency": "Every 12 months",
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.4.1",
+      "summary": "Service providers' executive management is accountable for protecting cardholder data and the PCI DSS programme",
+      "appliesTo": "service provider",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.4.2",
+      "summary": "Service providers check every three months that staff follow security policies and procedures",
+      "appliesTo": "service provider",
+      "frequency": "Every 3 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.4.2.1",
+      "summary": "Service providers document their quarterly reviews, including results and remediation",
+      "appliesTo": "service provider",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.5.1",
+      "summary": "An inventory of in-scope system components, with what each one does, is kept current",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.5.2",
+      "summary": "PCI DSS scope is documented and confirmed every 12 months and after significant changes",
+      "appliesTo": "both",
+      "frequency": "Every 12 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.5.2.1",
+      "summary": "Service providers document and confirm their PCI DSS scope every six months and after significant changes",
+      "appliesTo": "service provider",
+      "frequency": "Every 6 months",
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.5.3",
+      "summary": "Service providers review the effect of significant organisational changes on PCI DSS scope",
+      "appliesTo": "service provider",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.6.1",
+      "summary": "A formal security awareness programme makes all staff aware of security policy and their part in protecting cardholder data",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "B",
+        "B-IP",
+        "C",
+        "C-VT",
+        "P2PE",
+        "SPoC",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.6.2",
+      "summary": "The security awareness programme is reviewed every 12 months and updated for new threats",
+      "appliesTo": "both",
+      "frequency": "Every 12 months",
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.6.3",
+      "summary": "Staff get security awareness training when hired and every 12 months, and acknowledge the security policy",
+      "appliesTo": "both",
+      "frequency": "Every 12 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.6.3.1",
+      "summary": "Security awareness training covers threats such as phishing and social engineering",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "C-VT",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.6.3.2",
+      "summary": "Security awareness training covers acceptable use of end-user technologies",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.7.1",
+      "summary": "People who will have access to the cardholder data environment are screened before hire, where local law allows",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.8.1",
+      "summary": "A list is kept of every third-party service provider that handles or could affect account data",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "B",
+        "B-IP",
+        "C",
+        "C-VT",
+        "P2PE",
+        "SPoC",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.8.2",
+      "summary": "Written agreements with third-party service providers state their responsibility for account data security",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "B",
+        "B-IP",
+        "C",
+        "C-VT",
+        "P2PE",
+        "SPoC",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.8.3",
+      "summary": "Third-party service providers are engaged through an established process with due diligence",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "B",
+        "B-IP",
+        "C",
+        "C-VT",
+        "P2PE",
+        "SPoC",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.8.4",
+      "summary": "Third-party service providers' PCI DSS compliance is monitored every 12 months",
+      "appliesTo": "both",
+      "frequency": "Every 12 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "B",
+        "B-IP",
+        "C",
+        "C-VT",
+        "P2PE",
+        "SPoC",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.8.5",
+      "summary": "Records show which PCI DSS requirements each service provider manages, which the entity manages, and which are shared",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "B",
+        "B-IP",
+        "C",
+        "C-VT",
+        "P2PE",
+        "SPoC",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.9.1",
+      "summary": "Service providers give customers written agreements acknowledging their responsibility for account data security",
+      "appliesTo": "service provider",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.9.2",
+      "summary": "Service providers give customers the information they need about the provider's compliance and responsibilities",
+      "appliesTo": "service provider",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.10.1",
+      "summary": "An incident response plan is ready to use, covering roles, procedures, recovery, legal duties and card brand rules",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A",
+        "A-EP",
+        "B",
+        "B-IP",
+        "C",
+        "C-VT",
+        "P2PE",
+        "SPoC",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.10.2",
+      "summary": "The incident response plan is reviewed, updated and tested every 12 months",
+      "appliesTo": "both",
+      "frequency": "Every 12 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.10.3",
+      "summary": "Named staff are available around the clock to respond to security incidents",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "A-EP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.10.4",
+      "summary": "Incident response staff are trained periodically",
+      "appliesTo": "both",
+      "frequency": "Periodic",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.10.4.1",
+      "summary": "A targeted risk analysis sets how often incident response staff are trained",
+      "appliesTo": "both",
+      "frequency": "Set by targeted risk analysis",
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.10.5",
+      "summary": "The incident response plan covers alerts from security monitoring systems",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.10.6",
+      "summary": "The incident response plan is updated from lessons learned and industry developments",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "12.10.7",
+      "summary": "Incident response procedures start when PAN is found somewhere it should not be",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "A1.1.1",
+      "summary": "Multi-tenant providers keep their environment and their customers' environments logically separate",
+      "appliesTo": "service provider",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "A1.1.2",
+      "summary": "Each customer can only reach its own cardholder data and environment",
+      "appliesTo": "service provider",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "A1.1.3",
+      "summary": "Each customer can only use the resources allocated to it",
+      "appliesTo": "service provider",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "A1.1.4",
+      "summary": "Multi-tenant providers penetration test customer separation every six months",
+      "appliesTo": "service provider",
+      "frequency": "Every 6 months",
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "A1.2.1",
+      "summary": "Audit logging is turned on for each customer's environment, consistent with Requirement 10",
+      "appliesTo": "service provider",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "A1.2.2",
+      "summary": "Multi-tenant providers support prompt forensic investigation of incidents affecting any customer",
+      "appliesTo": "service provider",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "A1.2.3",
+      "summary": "Customers can securely report incidents and vulnerabilities to the provider, which addresses them",
+      "appliesTo": "service provider",
+      "frequency": null,
+      "effectiveDate": "2025-03-31",
+      "milestone": null,
+      "saqs": [
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "A2.1.1",
+      "summary": "POS terminals that still use SSL or early TLS are confirmed not to be open to known exploits for those protocols",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "B-IP",
+        "C",
+        "D-Merchant",
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "A2.1.2",
+      "summary": "Service providers with SSL or early TLS connections to POS terminals have a risk mitigation and migration plan",
+      "appliesTo": "service provider",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "A2.1.3",
+      "summary": "Service providers offer a secure service option",
+      "appliesTo": "service provider",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": [
+        "D-Service Provider"
+      ]
+    },
+    {
+      "number": "A3.1.1",
+      "summary": "Executive management is accountable for protecting account data and runs a PCI DSS compliance programme",
+      "appliesTo": "both",
+      "frequency": "Every 12 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": []
+    },
+    {
+      "number": "A3.1.2",
+      "summary": "A formal PCI DSS compliance programme covers business-as-usual activities, annual assessments and continuous validation",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": []
+    },
+    {
+      "number": "A3.1.3",
+      "summary": "PCI DSS compliance roles and responsibilities are defined and formally assigned",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": []
+    },
+    {
+      "number": "A3.1.4",
+      "summary": "Staff with PCI DSS compliance duties get PCI DSS or security training every 12 months",
+      "appliesTo": "both",
+      "frequency": "Every 12 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": []
+    },
+    {
+      "number": "A3.2.1",
+      "summary": "PCI DSS scope is documented and confirmed every three months and after significant changes",
+      "appliesTo": "both",
+      "frequency": "Every 3 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": []
+    },
+    {
+      "number": "A3.2.2",
+      "summary": "Every change to systems or networks is assessed for its effect on PCI DSS scope",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": []
+    },
+    {
+      "number": "A3.2.2.1",
+      "summary": "After a change, the relevant PCI DSS requirements are confirmed on new or changed systems",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": []
+    },
+    {
+      "number": "A3.2.3",
+      "summary": "Changes to organisational structure are reviewed for their effect on PCI DSS scope",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": []
+    },
+    {
+      "number": "A3.2.4",
+      "summary": "Where segmentation is used, it is penetration tested every six months and after changes",
+      "appliesTo": "both",
+      "frequency": "Every 6 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": []
+    },
+    {
+      "number": "A3.2.5",
+      "summary": "A data-discovery method finds cleartext PAN every three months and after significant changes",
+      "appliesTo": "both",
+      "frequency": "Every 3 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": []
+    },
+    {
+      "number": "A3.2.5.1",
+      "summary": "Data-discovery methods are tested every 12 months to confirm they find cleartext PAN everywhere",
+      "appliesTo": "both",
+      "frequency": "Every 12 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": []
+    },
+    {
+      "number": "A3.2.5.2",
+      "summary": "Response procedures start when cleartext PAN is found outside the cardholder data environment",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": []
+    },
+    {
+      "number": "A3.2.6",
+      "summary": "Controls detect and stop cleartext PAN leaving the cardholder data environment by unauthorised routes",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": []
+    },
+    {
+      "number": "A3.2.6.1",
+      "summary": "Response procedures start when someone tries to remove cleartext PAN by an unauthorised route",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": []
+    },
+    {
+      "number": "A3.3.1",
+      "summary": "Failures of critical security control systems are detected, alerted on and dealt with promptly",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": []
+    },
+    {
+      "number": "A3.3.1.1",
+      "summary": "Failures of critical security control systems are responded to promptly: restored, documented, analysed and prevented",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": []
+    },
+    {
+      "number": "A3.3.2",
+      "summary": "Hardware and software are reviewed every 12 months to confirm they still meet PCI DSS requirements",
+      "appliesTo": "both",
+      "frequency": "Every 12 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": []
+    },
+    {
+      "number": "A3.3.3",
+      "summary": "Reviews every three months confirm business-as-usual security activities are being followed",
+      "appliesTo": "both",
+      "frequency": "Every 3 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": []
+    },
+    {
+      "number": "A3.4.1",
+      "summary": "User accounts and access to in-scope systems are reviewed every six months",
+      "appliesTo": "both",
+      "frequency": "Every 6 months",
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": []
+    },
+    {
+      "number": "A3.5.1",
+      "summary": "A method is in place to spot attack patterns and suspicious behaviour across systems promptly",
+      "appliesTo": "both",
+      "frequency": null,
+      "effectiveDate": null,
+      "milestone": null,
+      "saqs": []
+    }
+  ]
+}

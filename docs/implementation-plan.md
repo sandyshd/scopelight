@@ -38,7 +38,7 @@ The phases are in build order and mix both parts. Every phase ends with the READ
 | Phase | Part | What you get | Size | Needs | Status |
 |---|---|---|---|---|---|
 | 0 | Both | Tests, CI and small refactors the later phases rely on | 1 wk | – | Done |
-| 1 | 2 (PCI) | The PCI DSS v4.0.1 requirement list, with SAQ mappings | 1–1.5 wk | 0 | In progress |
+| 1 | 2 (PCI) | The PCI DSS v4.0.1 requirement list, with SAQ mappings | 1–1.5 wk | 0 | Done |
 | 2 | 2 (PCI) | Assessments: a response and evidence for each requirement, Excel export | 2 wk | 1 | Not started |
 | 3 | 1 (AI) | AI groundwork: per-organisation opt-in, card-number guard, usage caps | 1 wk | 0 | Not started |
 | 4 | 1 (AI) | Evidence reader and smart import | 1–1.5 wk | 3 | Not started |
@@ -57,9 +57,9 @@ That's about 13–15 weeks in total. Phases 3 and 4 come early so there's a visi
 |---|---|---|---|---|
 | 1 | Where the agent loop runs | Phase 7 | Claude Managed Agents. It's in beta, bills session time on top of tokens, and keeps session history until it's deleted. Use the Messages API with the SDK's tool runner in Express instead if customers need zero data retention, Claude is bought through Azure, or everything must run on our own servers. Ask the first enterprise customers' security teams. Buying Claude through Azure means Microsoft Foundry, which bills at the same rates through the Azure Marketplace. Foundry has no Managed Agents, server-side fallbacks (use the SDK's fallback middleware) or Message Batches, so nightly work would run at full price. It uses `@anthropic-ai/foundry-sdk` in place of `@anthropic-ai/sdk`, so keep the client in `server/src/ai/` | Open |
 | 2 | AI opt-in for each organisation | Phase 3 | Off by default; a merchant admin switches it on | Open |
-| 3 | Requirement text | Phase 1 | Our own one-line summaries plus links to the official documents. Check PCI SSC's licence terms first | Open |
+| 3 | Requirement text | Phase 1 | Our own one-line summaries plus links to the official documents. The licence terms were checked and allow this | Decided |
 | 4 | E-mail provider | Phase 9 | Azure Communication Services Email, inside the existing Azure subscription | Open |
-| 5 | Service providers | Phase 1 | Merchants first: include service-provider-only requirements in the data, build the screens for merchants | Open |
+| 5 | Service providers | Phase 1 | Merchants first: include service-provider-only requirements in the data, build the screens for merchants | Decided |
 
 ## Phase 0: Foundations (both parts)
 
@@ -89,6 +89,8 @@ That's about 13–15 weeks in total. Phases 3 and 4 come early so there's a visi
 - **Tests:** the requirement count for each SAQ matches the official document.
 
 **Done when:** for every SAQ type, the API returns exactly the requirements in that SAQ.
+
+Still to do: the Prioritized Approach milestones are empty in the data file. Add them when the Prioritized Approach tool for v4.0.1 is available.
 
 ## Phase 2: Assessments and responses (Part 2)
 

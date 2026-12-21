@@ -19,6 +19,7 @@
 #   APP         application name (default scopelight)
 #   RG          resource group (default rg-<APP>-<env>)
 #   SEED_DEMO   true (default) loads the fictional demo organisations on first start
+#   POSTGRES_LOCATION  region for the database server only, if the subscription cannot create one in LOCATION
 #   REPO        GitHub repository owner/name (default: the current repository)
 #
 # Needs: Azure CLI, GitHub CLI, openssl. Permissions: create app registrations in Entra ID, and
@@ -136,6 +137,7 @@ setvar AZURE_SUBSCRIPTION_ID "$SUB_ID"
 setvar AZURE_RESOURCE_GROUP "$RG"
 setvar APP_NAME "$APP"
 setvar SEED_DEMO "$SEED_DEMO"
+[ -z "${POSTGRES_LOCATION:-}" ] || setvar POSTGRES_LOCATION "$POSTGRES_LOCATION"
 
 EXISTING=$(gh secret list --env "$ENV_NAME" --repo "$REPO" --json name -q '.[].name' | tr -d '\r')
 has_secret() { printf '%s\n' "$EXISTING" | grep -qx "$1"; }

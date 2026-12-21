@@ -5,6 +5,8 @@ using 'main.bicep'
 param appName = readEnvironmentVariable('APP_NAME', 'scopelight')
 param environmentName = readEnvironmentVariable('ENVIRONMENT_NAME')
 // location is not set: resources go in the resource group's region.
+// POSTGRES_LOCATION puts only the database server in another region; empty: the same region.
+param postgresLocation = readEnvironmentVariable('POSTGRES_LOCATION', '')
 
 param postgresAdminPassword = readEnvironmentVariable('POSTGRES_ADMIN_PASSWORD')
 param jwtSecret = readEnvironmentVariable('JWT_SECRET')

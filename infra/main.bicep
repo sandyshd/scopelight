@@ -22,6 +22,9 @@ param environmentName string
 @description('Azure region. Defaults to the resource group region.')
 param location string = resourceGroup().location
 
+@description('Region for the PostgreSQL server, when it must differ from location (some subscriptions may not create PostgreSQL servers in every region). Empty: same as location.')
+param postgresLocation string = ''
+
 @description('PostgreSQL administrator login.')
 param postgresAdminLogin string = 'pciadmin'
 
@@ -53,6 +56,7 @@ param logRetentionDays int = 30
 param tags object = {}
 
 var isProd = environmentName == 'prod'
+var pgLocation = empty(postgresLocation) ? location : postgresLocation
 var suffix = take(uniqueString(resourceGroup().id, appName, environmentName), 6)
 var compactName = toLower(replace(appName, '-', ''))
 var allTags = union({ app: appName, environment: environmentName, managedBy: 'bicep' }, tags)
@@ -120,7 +124,7 @@ resource acrPullAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' 
 // ---------- PostgreSQL Flexible Server ----------
 resource postgres 'Microsoft.DBforPostgreSQL/flexibleServers@2024-08-01' = {
   name: names.postgres
-  location: location
+  location: pgLocation
   tags: allTags
   sku: {
     name: postgresSkuName

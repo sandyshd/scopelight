@@ -64,6 +64,7 @@ jobs:
       DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
       POSTGRES_SKU: ${{ vars.POSTGRES_SKU || 'Standard_B1ms' }}
       POSTGRES_TIER: ${{ vars.POSTGRES_TIER || 'Burstable' }}
+      POSTGRES_LOCATION: ${{ vars.POSTGRES_LOCATION }}
     steps:
       - uses: actions/checkout@v7
       - uses: azure/login@v3
@@ -95,6 +96,7 @@ jobs:
       DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
       POSTGRES_SKU: ${{ vars.POSTGRES_SKU || 'Standard_B1ms' }}
       POSTGRES_TIER: ${{ vars.POSTGRES_TIER || 'Burstable' }}
+      POSTGRES_LOCATION: ${{ vars.POSTGRES_LOCATION }}
     steps:
       - uses: actions/checkout@v7
 

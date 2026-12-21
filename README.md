@@ -242,7 +242,7 @@ The seed creates 12 sample merchant organisations with fictional data. The passw
 | qsa@auditco.demo | Auditor (read only) |
 | admin@scopelight.demo | Platform admin (select a merchant first) |
 
-Each organisation has its own `merchant@<key>.demo` and `analyst@<key>.demo` accounts, for example `merchant@corvane.demo`, and an SAQ B-IP assessment in progress for its card-present channel. To reset the demo data: `cd server && npx tsx prisma/seed.ts --reset`.
+Each organisation has its own `merchant@<key>.demo` and `analyst@<key>.demo` accounts, for example `merchant@corvane.demo`, and an SAQ B-IP assessment in progress for its card-present channel. To reset the demo data: `cd server && npx tsx prisma/seed.ts --reset`. On Azure, use the **Reset demo data** workflow (see [Resetting the demo data](#resetting-the-demo-data)).
 
 ---
 
@@ -328,6 +328,10 @@ Secrets go from GitHub into Key Vault when the infrastructure pipeline runs. Aft
 #### Rolling back
 
 Run **Application** manually with `image_tag` set to the commit SHA of an earlier release. The pipeline skips the build and deploys that image from the registry.
+
+#### Resetting the demo data
+
+The app loads the demo organisations only into an empty database, so a change to `server/prisma/seed.ts` doesn't reach a database that already has data. To load it again in dev, run **Actions > Reset demo data > Run workflow** and type `RESET`. It deletes every organisation, user, record and audit entry in the dev database, then runs the seed. The PCI DSS requirement list stays. The runner gets through the database firewall for the length of the run only. The workflow has no prod option, on purpose.
 
 #### Differences between dev and prod
 

@@ -56,7 +56,7 @@ That's about 13–15 weeks in total. Phases 3 and 4 come early so there's a visi
 
 | # | Decision | Needed by | Recommendation | Status |
 |---|---|---|---|---|
-| 1 | Where the agent loop runs | Phase 7 | Claude Managed Agents. It's in beta, bills session time on top of tokens, and keeps session history until it's deleted. Use the Messages API with the SDK's tool runner in Express instead if customers need zero data retention, Claude is bought through Azure, or everything must run on our own servers. Ask the first enterprise customers' security teams | Open |
+| 1 | Where the agent loop runs | Phase 7 | Claude Managed Agents. It's in beta, bills session time on top of tokens, and keeps session history until it's deleted. Use the Messages API with the SDK's tool runner in Express instead if customers need zero data retention, Claude is bought through Azure, or everything must run on our own servers. Ask the first enterprise customers' security teams. Buying Claude through Azure means Microsoft Foundry, which bills at the same rates through the Azure Marketplace. Foundry has no Managed Agents, server-side fallbacks (use the SDK's fallback middleware) or Message Batches, so nightly work would run at full price. It uses `@anthropic-ai/foundry-sdk` in place of `@anthropic-ai/sdk`, so keep the client in `server/src/ai/` | Open |
 | 2 | AI opt-in for each organisation | Phase 3 | Off by default; a merchant admin switches it on | Open |
 | 3 | Requirement text | Phase 1 | Our own one-line summaries plus links to the official documents. Check PCI SSC's licence terms first | Open |
 | 4 | E-mail provider | Phase 9 | Azure Communication Services Email, inside the existing Azure subscription | Open |

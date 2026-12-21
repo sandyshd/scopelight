@@ -14,8 +14,8 @@ const FEATURES = [
 ];
 
 const DEMO = [
-  { email: "merchant@barclays.demo", role: "Merchant admin", name: "Barclays admin" },
-  { email: "analyst@barclays.demo", role: "Merchant user", name: "Barclays analyst" },
+  { email: "merchant@wexmoor.demo", role: "Merchant admin", name: "Wexmoor admin" },
+  { email: "analyst@wexmoor.demo", role: "Merchant user", name: "Wexmoor analyst" },
   { email: "qsa@auditco.demo", role: "Auditor (read only)", name: "Audit Co QSA" },
   { email: "admin@scopelight.demo", role: "Platform admin", name: "Scopelight admin" },
 ];
